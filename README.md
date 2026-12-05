@@ -1,54 +1,54 @@
 # WinToolkit
 
-Przenośny zestaw narzędzi do serwisowania Windows. Na laptopie przy maszynie sprawdzisz adresację przed połączeniem z PLC, otworzysz Menedżer urządzeń i zapiszesz wynik diagnostyki do raportu. Aplikacja działa offline.
+WinToolkit is a portable, offline Windows service toolkit. Use it on a field laptop to check the Ethernet configuration before connecting to a PLC, find a USB–RS485 adapter in Device Manager, or save a diagnostic report before changing settings.
 
-**Wersja 0.2.2 · Windows 10 i 11 x64 · interfejs polski i angielski**
+**Version 0.2.2 · Windows 10 and 11 (x64) · English and Polish**  
+**Author:** tentypcic · [GitHub repository](https://github.com/tentypcic/WinToolkit)
 
-**Autor:** tentypcic · [Repozytorium projektu na GitHubie](https://github.com/tentypcic/WinToolkit)
+![WinToolkit 0.2.2 dashboard in Polish, showing the Windows build, CPU, RAM, free disk space and diagnostic actions in dark mode](docs/images/dashboard.webp)
 
-## Pierwsze uruchomienie
+## Quick start
 
-1. Rozpakuj `WinToolkit-0.2.2-win-x64.zip` na dysk lub pendrive serwisowy.
-2. Uruchom `WinToolkit.exe` jako zwykły użytkownik. Gotowe wydanie zawiera środowisko .NET.
-3. Na pulpicie kliknij **Sprawdź sieć**. Odszukaj kartę Ethernet i sprawdź jej adres IPv4 oraz maskę.
-4. Kliknij **Eksportuj raport**, jeśli chcesz zachować wynik sprzed zmiany ustawień.
+1. Extract `WinToolkit-0.2.2-win-x64.zip` to a local drive or service USB stick.
+2. Run `WinToolkit.exe` as a standard user. The portable build includes the .NET runtime.
+3. For the English interface, click **English** in the upper-right corner. On the dashboard, choose **Inspect network** and locate the Ethernet adapter's IPv4 address and subnet mask.
+4. Choose **Export report** to keep a record of the configuration before making changes.
 
-## Gdzie kliknąć podczas serwisu?
+Version 0.2.2 is unsigned. When opened from a download, Windows SmartScreen may show **Unknown publisher**.
 
-| Co chcesz zrobić | Ścieżka w aplikacji |
+## Common service tasks
+
+| Task | Where to go |
 |---|---|
-| Zmienić IP laptopa do połączenia z PLC | **Skróty Windows → Połączenia sieciowe**. Kliknij prawym przyciskiem właściwą kartę Ethernet, wybierz **Właściwości** i otwórz **Protokół internetowy w wersji 4 (TCP/IPv4)**. |
-| Sprawdzić dysk podłączony przez adapter USB | **Skróty Windows → Zarządzanie dyskami**. Odszukaj dysk po pojemności i sprawdź jego partycje oraz literę woluminu. |
-| Sprawdzić numer portu adaptera USB–RS485 | **Skróty Windows → Menedżer urządzeń → Porty (COM i LPT)**. Odczytaj numer COM przypisany do adaptera. |
-| Otworzyć klasyczny Panel sterowania | **Skróty Windows → Panel sterowania**. |
-| Wrócić do wcześniejszego pomiaru | **Historia operacji**. Wybierz wpis i kliknij **Otwórz wynik**. |
+| Change the laptop's IP address for a PLC connection | **Windows shortcuts → Network Connections**. Right-click the Ethernet adapter connected to the PLC, choose **Properties**, then open **Internet Protocol Version 4 (TCP/IPv4)**. |
+| Inspect a drive connected through a USB adapter | **Windows shortcuts → Disk Management**. Identify the drive by capacity, then check its partitions and assigned drive letters. |
+| Find the COM port of a USB–RS485 adapter | **Windows shortcuts → Device Manager → Ports (COM & LPT)**. Look for the adapter and its COM number. |
+| Open the classic Control Panel | **Windows shortcuts → Control Panel**. |
+| Reopen a previous diagnostic result | In **Operation history**, select an entry and choose **Open result**. |
 
-## Co zawiera wersja 0.2?
+## What's included
 
-**Pulpit** pokazuje wersję systemu, procesor, pamięć RAM, wolne miejsce na dysku systemowym i poziom uprawnień. Język oraz jasny lub ciemny motyw możesz przełączyć na czas bieżącej sesji.
+- **Dashboard.** View the Windows build, CPU, physical memory, free space on the system drive and current privilege level. Language and theme selections apply to the current session.
+- **Command library.** Search 11 operations covering network routes, MAC addresses, processes, services, drivers and firewall profiles. Review the command and its arguments before running it. Flushing the DNS cache requires administrator privileges and confirmation. Cancelling stops the process. Any changes already applied may remain in effect.
+- **Windows shortcuts.** Open 11 built-in tools. The **Startup and recovery** section also offers a confirmed restart to UEFI settings on compatible systems, or to Windows startup options. Save your work first. For Safe Mode, choose **Troubleshoot → Advanced options → Startup Settings → Restart**, then press **4**.
+- **History and reports.** Completed command results are stored on the serviced computer under `%LOCALAPPDATA%\WinToolkit\History`. The app shows the latest 50 entries. Older files stay in the folder until removed manually. A JSON export includes the selected operation's result and the current computer details.
 
-**Biblioteka poleceń** zawiera 11 operacji. Możesz sprawdzić m.in. trasy sieciowe, adresy MAC, procesy, usługi, sterowniki i profile zapory. Przed wykonaniem widzisz polecenie z argumentami. Opróżnienie pamięci DNS wymaga uprawnień administratora i potwierdzenia. Anulowanie zatrzymuje proces, ale wykonana już zmiana może nadal obowiązywać.
+## Build and test
 
-**Skróty Windows** otwierają 11 narzędzi systemowych. Dodatkowo w sekcji **Rozruch i odzyskiwanie** możesz wybrać restart do ustawień UEFI albo do opcji rozruchu. Zapisz pracę przed potwierdzeniem restartu. W trybie UEFI potrzebne jest zgodne oprogramowanie układowe. Aby włączyć tryb awaryjny, po restarcie wybierz **Rozwiąż problemy → Opcje zaawansowane → Ustawienia uruchamiania → Uruchom ponownie → 4**.
+Install the .NET 10 SDK. From the solution directory on Windows, run:
 
-**Historia i raporty** pozostają na obsługiwanym komputerze. WinToolkit zapisuje wyniki ukończonych poleceń w `%LOCALAPPDATA%\WinToolkit\History` i wyświetla 50 ostatnich wpisów. Starsze pliki pozostają w folderze do ręcznego usunięcia. Eksport JSON zawiera wynik wybranej operacji i bieżące dane komputera.
-
-## Budowanie i testy
-
-Do pracy nad kodem potrzebujesz .NET 10 SDK. W katalogu rozwiązania na Windows wykonaj:
-
-~~~powershell
+```powershell
 dotnet build WinToolkit.sln -c Release
 dotnet test tests/Tests -c Release
 dotnet run --project src/Desktop
-~~~
+```
 
-Aby zbudować samodzielny EXE w folderze `portable`:
+To publish a self-contained executable in the `portable` directory:
 
-~~~powershell
+```powershell
 dotnet publish src/Desktop -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -o portable
-~~~
+```
 
-Na Linuksie testy przenośne uruchomisz poleceniem `dotnet test tests/Tests --filter "Platform!=Windows"`. GitHub Actions na Windows sprawdza także wykonanie `ipconfig`, start opublikowanego EXE oraz otwarcie zakładki ze skrótami. Ręczne próby na Windows 10 i 11 oraz fizycznym pendrivie pozostają częścią odbioru wydania produkcyjnego.
+On Linux, run the portable tests with `dotnet test tests/Tests --filter "Platform!=Windows"`. Windows CI also runs `ipconfig`, launches the published executable and opens the shortcuts view. Production qualification includes hands-on checks on Windows 10, Windows 11 and a physical USB drive.
 
-Docelowy zakres 19 modułów, architekturę i plan rozbudowy biblioteki do 300–500 poleceń opisuje [specyfikacja projektu](docs/Projekt.md).
+The [project specification (Polish)](docs/Projekt.md) describes the architecture, the planned 19 modules and the roadmap for expanding the command library to 300–500 entries.
