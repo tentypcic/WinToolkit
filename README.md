@@ -1,13 +1,13 @@
-# WinToolkit 0.1
+# WinToolkit 0.2
 Centrum serwisowe Windows w C# i WPF. [Specyfikacja i harmonogram](docs/Projekt.md).
 
 ## Uruchomienie
 
-Rozpakuj wydanie win-x64 i uruchom WinToolkit.exe z dysku lub partycji danych pendrive’a. Wybierz **Sprawdź sieć**, odczytaj wynik, następnie **Eksportuj raport**. Dane diagnostyczne pozostają lokalne. Historia ukończonych poleceń znajduje się w %LOCALAPPDATA%/WinToolkit/History. Widok pokazuje ostatnie 50 zapisów. Eksport zawiera pełny wynik i bieżące dane komputera. Historia nie ma automatycznej retencji w 0.1.
+Rozpakuj wydanie win-x64 i uruchom WinToolkit.exe z dysku lub partycji danych pendrive’a. Wybierz **Sprawdź sieć**, odczytaj wynik, następnie **Eksportuj raport**. Dane diagnostyczne pozostają lokalne. Historia ukończonych poleceń znajduje się w %LOCALAPPDATA%/WinToolkit/History. Widok pokazuje ostatnie 50 zapisów. Eksport zawiera pełny wynik i bieżące dane komputera. Historia nie ma automatycznej retencji w 0.2.
 
-## Zakres 0.1
+## Zakres 0.2
 
-Pulpit z danymi systemu, CPU, fizycznej pamięci i wolnego miejsca, PL/EN, motywy, 11 operacji, historia, raport JSON oraz przegląd jednego wskazanego folderu Ventoy. Podgląd obejmuje do 500 plików. Wybór języka i motywu obowiązuje do zamknięcia programu. Operacja zmieniająca pamięć DNS wymaga potwierdzenia i uruchomienia z tokenem administratora. Pozostałe polecenia są odczytowe. Anulowanie zatrzymuje uruchomiony proces; rozpoczęte zmiany mogą już obowiązywać.
+Pulpit z danymi systemu, CPU, fizycznej pamięci i wolnego miejsca, PL/EN, motywy, 11 operacji, historia, raport JSON oraz zakładka Skróty Windows z 11 narzędziami systemowymi i dwiema opcjami rozruchu. Restart wymaga potwierdzenia. UEFI wymaga zgodnego firmware, a wybór trybu awaryjnego odbywa się w środowisku odzyskiwania Windows. Wybór języka i motywu obowiązuje do zamknięcia programu. Operacja zmieniająca pamięć DNS wymaga potwierdzenia i uruchomienia z tokenem administratora. Pozostałe polecenia są odczytowe. Anulowanie zatrzymuje uruchomiony proces; rozpoczęte zmiany mogą już obowiązywać.
 
 ## Budowanie i testy
 

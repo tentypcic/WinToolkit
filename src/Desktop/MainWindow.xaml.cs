@@ -16,7 +16,6 @@ public partial class MainWindow : Window
             new HistoryStore(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WinToolkit", "History")),
             (body, title) => MessageBox.Show(this, body, title, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes,
             () => { var d = new SaveFileDialog { Filter = "JSON (*.json)|*.json", FileName = "WinToolkit-report.json" }; return d.ShowDialog(this) == true ? d.FileName : null; },
-            () => { var d = new OpenFolderDialog(); return d.ShowDialog(this) == true ? d.FolderName : null; },
             SetTheme);
         DataContext = model;
         Loaded += async (_, _) => await model.InitializeAsync();

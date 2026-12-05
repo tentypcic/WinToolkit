@@ -49,13 +49,13 @@ Katalog wbudowany podróżuje z aplikacją. Wyniki sesji zapisują się lokalnie
 
 Dla katalogu 300–500 pozycji przewidujemy wersjonowaną definicję z ID, tytułem i celem PL/EN, wykonawcą, parametrami typowanymi, dozwolonym zakresem, minimalnym buildem, architekturą, wymaganymi składnikami, ryzykiem, uprawnieniami, skutkiem, sposobem cofnięcia, limitami czasu, źródłem i datą weryfikacji. Wariant polecenia ma osobny wpis, jeśli zmienia cel lub ryzyko. Rozbudowa partiami po 25–40 pozycji. Każda partia przechodzi przegląd argumentów i próbę na maszynach referencyjnych PL i EN. Brak potwierdzenia kompatybilności pozostaje jawny.
 
-### 6. Ventoy i serwis offline
+### 6. Nośnik i skróty Windows
 
-Wybór głównej partycji danych przez operatora uniezależnia katalog od litery dysku. W pierwszym etapie technik może wskazać katalog narzędzi i obejrzeć jego zawartość. Docelowy manifest odwołuje się do ścieżek względnych, np. ISO/Windows, ISO/Diagnostics, Tools/Portable, Installers, Runtimes. Istniejący układ pendrive’a można zmapować. Katalog dopuszcza obrazy ISO/WIM/VHD(X), EXE, MSI i archiwa. Przed uruchomieniem pliku ponownie sprawdzamy ścieżkę pod katalogiem głównym, punkty ponownej analizy i zaufanie do pliku. Obrazy służą do wyboru przy starcie z Ventoy. Aplikacja działa wewnątrz uruchomionego Windows. Partycja EFI i konfiguracja rozruchowa są poza zakresem zmian.
+Decyzja w wersji 0.2: zakładka Ventoy została usunięta. EXE można przenosić na partycji danych dowolnego nośnika. Skróty Windows otwierają lokalne narzędzia systemowe. Restart do UEFI lub menu odzyskiwania wymaga osobnego potwierdzenia. Tryb awaryjny wybiera operator w ustawieniach uruchamiania Windows.
 
 ### 7. Interfejs i dostępność
 
-Z przesłanego wzoru przyjmujemy pionową nawigację, cztery kafle sprzętu, niebieski akcent i obszar wyniku. Pulpit zaczyna się od rzeczywistych danych. Menu pierwszego wydania pokazuje dostępne funkcje. W bibliotece kliknięcie wpisu pokazuje treść działania; przycisk wykonania jest oddzielny. Zmiana konfiguracji otwiera dialog z konkretnym skutkiem i bezpiecznym domyślnym wyborem. Wynik ma zaznaczalny tekst o stałej szerokości znaków oraz eksport. Komunikaty aplikacji zmieniają język, oryginalny wynik Windows zachowuje język badanego systemu.
+Z przesłanego wzoru przyjmujemy pionową nawigację, cztery kafle sprzętu, niebieski akcent i obszar wyniku. Pulpit zaczyna się od rzeczywistych danych. Menu pierwszego wydania pokazuje dostępne funkcje. W bibliotece kliknięcie wpisu pokazuje treść działania. przycisk wykonania jest oddzielny. Zmiana konfiguracji otwiera dialog z konkretnym skutkiem i bezpiecznym domyślnym wyborem. Wynik ma zaznaczalny tekst o stałej szerokości znaków oraz eksport. Komunikaty aplikacji zmieniają język, oryginalny wynik Windows zachowuje język badanego systemu.
 
 Docelowy odbiór wizualny obejmuje 1366×768 i 1920×1080, DPI 100–200%, oba motywy, długie angielskie i polskie nazwy, Tab/Enter/Escape, czytnik ekranu i tryb wysokiego kontrastu. Kolor uzupełnia tekst ryzyka. Przy małej wysokości zawartość przewija się. Makieta nie zastępuje testu na fizycznym laptopie.
 

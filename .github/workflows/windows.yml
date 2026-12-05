@@ -26,6 +26,23 @@ jobs:
               if ($app.MainWindowHandle -ne 0) { $ready = $true; break }
             }
             if (!$ready) { throw "Window did not open" }
+            Add-Type -AssemblyName UIAutomationClient
+            $window = [Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
+            function Find-Button([string] $name) {
+              $condition = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty, $name)
+              $window.FindFirst([Windows.Automation.TreeScope]::Descendants, $condition)
+            }
+            if (Find-Button 'Ventoy') { throw "Obsolete navigation item is present" }
+            $shortcuts = Find-Button 'Skróty Windows'
+            if (!$shortcuts) { throw "Shortcuts navigation is missing" }
+            $shortcuts.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+            for ($i = 0; $i -lt 20; $i++) {
+              if (Find-Button 'Zarządzanie dyskami') { break }
+              Start-Sleep -Milliseconds 250
+            }
+            foreach ($title in 'Zarządzanie dyskami','Menedżer urządzeń','Panel sterowania','Opcje rozruchu i tryb awaryjny') {
+              if (!(Find-Button $title)) { throw "Missing shortcut: $title" }
+            }
           } finally {
             if (!$app.HasExited) { $app.Kill() }
           }

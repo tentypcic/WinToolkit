@@ -8,7 +8,7 @@
   <StackPanel DockPanel.Dock="Left" Width="175" Margin="0,0,12,0">
    <Button Content="{Binding [Home]}" Command="{Binding Navigate}" CommandParameter="Home"/>
    <Button Content="{Binding [Library]}" Command="{Binding Navigate}" CommandParameter="Library"/>
-   <Button Content="Ventoy" Command="{Binding Navigate}" CommandParameter="Ventoy"/>
+   <Button Content="{Binding [Shortcuts]}" Command="{Binding Navigate}" CommandParameter="Shortcuts"/>
    <Button Content="{Binding [History]}" Command="{Binding Navigate}" CommandParameter="History"/>
   </StackPanel>
   <DockPanel>
@@ -31,12 +31,19 @@
      <StackPanel DockPanel.Dock="Bottom" Margin="0,8"><TextBlock Text="{Binding Detail}"/><TextBlock Text="{Binding Preview}" FontFamily="Consolas" Margin="0,8"/><Button Content="{Binding [Run]}" Command="{Binding Run}"/></StackPanel>
      <ListBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}" DisplayMemberPath="Title"/>
     </DockPanel>
-    <DockPanel Visibility="{Binding VentoyVisible}">
-     <TextBlock DockPanel.Dock="Top" Text="{Binding [UsbHint]}" Margin="0,0,0,6"/>
-     <Button DockPanel.Dock="Top" Content="{Binding [Folder]}" Command="{Binding Browse}"/>
-     <TextBlock DockPanel.Dock="Top" Text="{Binding FolderPath}" Margin="0,8"/>
-     <ListBox ItemsSource="{Binding Files}"/>
-    </DockPanel>
+    <ScrollViewer Visibility="{Binding ShortcutsVisible}" VerticalScrollBarVisibility="Auto">
+     <ScrollViewer.Resources>
+      <DataTemplate x:Key="ShortcutButton"><Button Content="{Binding Title}" Command="{Binding DataContext.Launch,RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding Id}"/></DataTemplate>
+      <ItemsPanelTemplate x:Key="ButtonGrid"><UniformGrid Columns="2"/></ItemsPanelTemplate>
+     </ScrollViewer.Resources>
+     <StackPanel>
+      <TextBlock Text="{Binding [Tools]}" FontSize="17" Margin="0,6"/>
+      <ItemsControl ItemsSource="{Binding ToolRows}" ItemTemplate="{StaticResource ShortcutButton}" ItemsPanel="{StaticResource ButtonGrid}"/>
+      <TextBlock Text="{Binding [Boot]}" FontSize="17" Margin="0,18,0,6"/>
+      <ItemsControl ItemsSource="{Binding BootRows}" ItemTemplate="{StaticResource ShortcutButton}" ItemsPanel="{StaticResource ButtonGrid}"/>
+      <TextBlock Text="{Binding [SafeHint]}" Margin="0,8"/>
+     </StackPanel>
+    </ScrollViewer>
     <DockPanel Visibility="{Binding HistoryVisible}">
      <Button DockPanel.Dock="Bottom" Content="{Binding [Open]}" Command="{Binding OpenResult}"/>
      <ListBox ItemsSource="{Binding HistoryRows}" DisplayMemberPath="Summary" SelectedItem="{Binding SelectedHistory}"/>

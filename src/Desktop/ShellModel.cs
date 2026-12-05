@@ -17,7 +17,7 @@ internal sealed class ShellModel : INotifyPropertyChanged
     private readonly OperationService service;
     private readonly HistoryStore store;
     private readonly Func<string, string, bool> confirm;
-    private readonly Func<string?> savePath, folder;
+    private readonly Func<string?> savePath;
     private readonly Action<bool> setTheme;
     private CancellationTokenSource? active;
     private Inventory? pc;
@@ -27,13 +27,12 @@ internal sealed class ShellModel : INotifyPropertyChanged
     private Choice? selected;
 
     public ShellModel(OperationService service, HistoryStore store, Func<string,string,bool> confirm,
-        Func<string?> savePath, Func<string?> folder, Action<bool> setTheme)
+        Func<string?> savePath, Action<bool> setTheme)
     {
         this.service = service;
         this.store = store;
         this.confirm = confirm;
         this.savePath = savePath;
-        this.folder = folder;
         this.setTheme = setTheme;
         Navigate = new UiCommand(async p => { section = (string)p!; Notify(); if (section == "History") await Guard(LoadHistory); }, () => !IsBusy);
         Theme = new UiCommand(_ => { light = !light; this.setTheme(light); });
@@ -41,7 +40,7 @@ internal sealed class ShellModel : INotifyPropertyChanged
         Quick = new UiCommand(async p => await Guard(() => Execute((string)p!)), () => !IsBusy);
         Run = new UiCommand(async _ => await Guard(() => Execute(Selected!.Operation.Id)), () => !IsBusy && Selected != null);
         Cancel = new UiCommand(_ => RequestCancel(), () => active != null);
-        Browse = new UiCommand(async _ => await Guard(BrowseAsync), () => !IsBusy);
+        Launch = new UiCommand(async p => await Guard(() => LaunchAsync((string)p!)), () => !IsBusy);
         Export = new UiCommand(async _ => await Guard(ExportAsync), () => !IsBusy && result != null);
         OpenResult = new UiCommand(_ => { result = SelectedHistory!.Result; section = "Home"; SetStatus("Ready"); }, () => !IsBusy && SelectedHistory != null);
         RefreshChoices();
@@ -60,7 +59,7 @@ internal sealed class ShellModel : INotifyPropertyChanged
     public ICommand Quick { get; }
     public ICommand Run { get; }
     public ICommand Cancel { get; }
-    public ICommand Browse { get; }
+    public ICommand Launch { get; }
     public ICommand Export { get; }
     public ICommand OpenResult { get; }
     public string Heading => this[section];
@@ -69,7 +68,7 @@ internal sealed class ShellModel : INotifyPropertyChanged
     private Visibility Visible(string page) => page == section ? Visibility.Visible : Visibility.Collapsed;
     public Visibility HomeVisible => Visible("Home");
     public Visibility LibraryVisible => Visible("Library");
-    public Visibility VentoyVisible => Visible("Ventoy");
+    public Visibility ShortcutsVisible => Visible("Shortcuts");
     public Visibility HistoryVisible => Visible("History");
     public string OS => pc?.OS ?? "—";
     public string Cpu => pc?.Cpu ?? "—";
@@ -91,8 +90,10 @@ internal sealed class ShellModel : INotifyPropertyChanged
         ? $"{op.Description.In(polish)}\n{this[op.Impact == Impact.Read ? "Read" : "Change"]}  ·  {this[op.Admin ? "Admin" : "User"]}  ·  Windows 10 / 11 x64" : "";
     public string Preview => Selected?.Operation.Preview ?? "";
     public string Output => result == null ? "" : $"{result.Id}   {result.Started.ToLocalTime():g}   {this["Code"]} {result.ExitCode}\n\n{result.Output}\n{result.Error}";
-    public string FolderPath { get; private set; } = "";
-    public string[] Files { get; private set; } = [];
+    public IEnumerable<ShortcutRow> ToolRows => Rows(false);
+    public IEnumerable<ShortcutRow> BootRows => Rows(true);
+    private IEnumerable<ShortcutRow> Rows(bool restart) => Shortcuts.Items.Where(x => x.Restart == restart)
+        .Select(x => new ShortcutRow(x.Id, x.Name.In(polish)));
     public HistoryRow[] HistoryRows { get; private set; } = [];
     public HistoryRow? SelectedHistory { get; set; }
     private void RefreshChoices()
@@ -151,13 +152,19 @@ internal sealed class ShellModel : INotifyPropertyChanged
         finally { File.Delete(temp); }
         SetStatus("Saved");
     }
-    private async Task BrowseAsync()
+    private async Task LaunchAsync(string id)
     {
-        if (folder() is not { } path) { SetStatus("Aborted"); return; }
-        var extensions = new HashSet<string>([".iso", ".wim", ".vhd", ".vhdx", ".exe", ".msi", ".zip", ".7z"], StringComparer.OrdinalIgnoreCase);
-        var names = await Task.Run(() => Directory.EnumerateFiles(path).Where(p => extensions.Contains(Path.GetExtension(p)))
-            .Take(500).Select(p => Path.GetFileName(p)).Order(StringComparer.CurrentCultureIgnoreCase).ToArray());
-        Files = names;
-        FolderPath = path;
+        var item = Shortcuts.Items.Single(x => x.Id == id);
+        if (item.Firmware && !ShortcutLauncher.SupportsUefi) { SetStatus("Legacy"); return; }
+        bool approved = false;
+        if (item.Restart)
+        {
+            approved = confirm(this["RestartWarning"] + "\n\n" + this[item.Firmware ? "FirmwareHint" : "SafeHint"], item.Name.In(polish));
+            if (!approved) { SetStatus("Aborted"); return; }
+        }
+        try { await ShortcutLauncher.LaunchAsync(id, approved); }
+        catch (Win32Exception error) when (error.NativeErrorCode == 1223) { SetStatus("Aborted"); }
     }
 }
+
+internal sealed record ShortcutRow(string Id, string Title);
