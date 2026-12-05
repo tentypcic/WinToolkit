@@ -2,19 +2,31 @@
 
 WinToolkit is a portable, offline Windows service toolkit. Use it on a field laptop to check the Ethernet configuration before connecting to a PLC, find a USB–RS485 adapter in Device Manager, or save a diagnostic report before changing settings.
 
-**Version 0.2.2 · Windows 10 and 11 (x64) · English and Polish**  
+**Version 0.3.0 · Windows 10 and 11 (x64) · English and Polish**  
 **Author:** tentypcic · [GitHub repository](https://github.com/tentypcic/WinToolkit)
 
 ![WinToolkit 0.2.2 dashboard in Polish, showing the Windows build, CPU, RAM, free disk space and diagnostic actions in dark mode](docs/images/dashboard.webp)
 
 ## Quick start
 
-1. Extract `WinToolkit-0.2.2-win-x64.zip` to a local drive or service USB stick.
+1. Extract `WinToolkit-0.3.0-win-x64.zip` to a local drive or service USB stick.
 2. Run `WinToolkit.exe` as a standard user. The portable build includes the .NET runtime.
 3. For the English interface, click **English** in the upper-right corner. On the dashboard, choose **Inspect network** and locate the Ethernet adapter's IPv4 address and subnet mask.
 4. Choose **Export report** to keep a record of the configuration before making changes.
 
-Version 0.2.2 is unsigned. When opened from a download, Windows SmartScreen may show **Unknown publisher**.
+Version 0.3.0 is unsigned. When opened from a download, Windows SmartScreen may show **Unknown publisher**.
+
+## Windows maintenance
+
+Open **Windows maintenance** for Disk Cleanup, Windows Update, power plans, power button behavior, Print Screen settings and desktop icons. Windows handles the final selections in its own dialogs. Online updates require access to the configured update source.
+
+Schedule a shutdown in 1–10,080 minutes or cancel the pending system shutdown. Confirm the local time before scheduling. Windows may forcibly close running applications when the countdown expires.
+
+Inspect direct members of the local Administrators group, local password requirements and last-change dates. Use Windows sign-in options to change your own password. Password requirements describe policy rather than proof that a password is set.
+
+Reveal the firmware OEM product key or explicitly save it to a new plain-text file. Digital licenses may have no firmware key. Key values stay out of WinToolkit reports and history.
+
+Back up a selected folder to a new ZIP outside the source tree. Links and junctions are skipped and counted. A cancelled or failed backup does not publish an incomplete ZIP. Restore individual files by extracting the archive.
 
 ## Common service tasks
 
@@ -29,7 +41,7 @@ Version 0.2.2 is unsigned. When opened from a download, Windows SmartScreen may 
 ## What's included
 
 - **Dashboard.** View the Windows build, CPU, physical memory, free space on the system drive and current privilege level. Language and theme selections apply to the current session.
-- **Command library.** Search 11 operations covering network routes, MAC addresses, processes, services, drivers and firewall profiles. Review the command and its arguments before running it. Flushing the DNS cache requires administrator privileges and confirmation. Cancelling stops the process. Any changes already applied may remain in effect.
+- **Command library.** Search 13 operations covering network routes, MAC addresses, processes, services, drivers and firewall profiles. Review the command and its arguments before running it. Flushing the DNS cache requires administrator privileges and confirmation. Cancelling stops the process. Any changes already applied may remain in effect.
 - **Windows shortcuts.** Open 11 built-in tools. The **Startup and recovery** section also offers a confirmed restart to UEFI settings on compatible systems, or to Windows startup options. Save your work first. For Safe Mode, choose **Troubleshoot → Advanced options → Startup Settings → Restart**, then press **4**.
 - **History and reports.** Completed command results are stored on the serviced computer under `%LOCALAPPDATA%\WinToolkit\History`. The app shows the latest 50 entries. Older files stay in the folder until removed manually. A JSON export includes the selected operation's result and the current computer details.
 

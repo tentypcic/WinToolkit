@@ -14,6 +14,7 @@
    <Button Content="{Binding [Home]}" Command="{Binding Navigate}" CommandParameter="Home"/>
    <Button Content="{Binding [Library]}" Command="{Binding Navigate}" CommandParameter="Library"/>
    <Button Content="{Binding [Shortcuts]}" Command="{Binding Navigate}" CommandParameter="Shortcuts"/>
+   <Button Content="{Binding [Maintenance]}" Command="{Binding Navigate}" CommandParameter="Maintenance"/>
    <Button Content="{Binding [History]}" Command="{Binding Navigate}" CommandParameter="History"/>
   </StackPanel>
   <DockPanel>
@@ -47,6 +48,25 @@
       <TextBlock Text="{Binding [Boot]}" FontSize="17" Margin="0,18,0,6"/>
       <ItemsControl ItemsSource="{Binding BootRows}" ItemTemplate="{StaticResource ShortcutButton}" ItemsPanel="{StaticResource ButtonGrid}"/>
       <TextBlock Text="{Binding [SafeHint]}" Margin="0,8"/>
+     </StackPanel>
+    </ScrollViewer>
+    <ScrollViewer Visibility="{Binding ServiceVisible}" VerticalScrollBarVisibility="Auto">
+     <StackPanel>
+      <TextBlock Text="{Binding [PowerSystem]}" FontSize="18" Margin="0,6"/>
+      <ItemsControl ItemsSource="{Binding SettingsRows}">
+       <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+       <ItemsControl.ItemTemplate><DataTemplate><Button Content="{Binding Title}" Command="{Binding DataContext.Launch,RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding Id}"/></DataTemplate></ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <TextBlock Text="{Binding [Timer]}" FontSize="18" Margin="0,14,0,6"/>
+      <WrapPanel><TextBlock Text="{Binding [Minutes]}" VerticalAlignment="Center"/><TextBox Text="{Binding DelayMinutes,UpdateSourceTrigger=PropertyChanged}" Width="65" Padding="4" Margin="8,2"/>
+       <Button Content="{Binding [Timer]}" Command="{Binding ServiceAction}" CommandParameter="timer"/><Button Content="{Binding [AbortTimer]}" Command="{Binding ServiceAction}" CommandParameter="abort"/></WrapPanel>
+      <TextBlock Text="{Binding [Accounts]}" FontSize="18" Margin="0,14,0,6"/>
+      <WrapPanel><Button Content="{Binding [Admins]}" Command="{Binding Quick}" CommandParameter="identity.admins"/><Button Content="{Binding [Passwords]}" Command="{Binding Quick}" CommandParameter="identity.passwords"/>
+       <Button Content="{Binding [Signin]}" Command="{Binding Launch}" CommandParameter="signin"/></WrapPanel>
+      <TextBlock Text="{Binding [AccountHint]}" Margin="0,4"/>
+      <TextBlock Text="{Binding [BackupTitle]}" FontSize="18" Margin="0,14,0,6"/>
+      <WrapPanel><Button Content="{Binding [Oem]}" Command="{Binding ServiceAction}" CommandParameter="key"/><Button Content="{Binding [SaveKey]}" Command="{Binding ServiceAction}" CommandParameter="savekey"/>
+       <Button Content="{Binding [Backup]}" Command="{Binding ServiceAction}" CommandParameter="backup"/><Button Content="{Binding [Cancel]}" Command="{Binding Cancel}"/></WrapPanel>
      </StackPanel>
     </ScrollViewer>
     <DockPanel Visibility="{Binding HistoryVisible}">

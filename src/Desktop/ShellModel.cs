@@ -14,7 +14,7 @@ namespace WinToolkit.Desktop;
 internal sealed record Choice(Operation Operation, string Title);
 internal sealed record HistoryRow(RunResult Result, string Summary);
 
-internal sealed class ShellModel : INotifyPropertyChanged
+internal sealed partial class ShellModel : INotifyPropertyChanged
 {
     private readonly OperationService service;
     private readonly HistoryStore store;
@@ -29,8 +29,10 @@ internal sealed class ShellModel : INotifyPropertyChanged
     private Choice? selected;
 
     public ShellModel(OperationService service, HistoryStore store, Func<string,string,bool> confirm,
-        Func<string?> savePath, Action<bool> setTheme)
+        Func<string?> savePath, Action<bool> setTheme, MaintenanceDialogs dialogs)
     {
+        this.dialogs = dialogs;
+        ServiceAction = new UiCommand(async p => await Guard(() => PerformMaintenanceAsync((string)p!)), () => !IsBusy);
         this.service = service;
         this.store = store;
         this.confirm = confirm;
@@ -102,7 +104,7 @@ internal sealed class ShellModel : INotifyPropertyChanged
     public string Output => result == null ? "" : $"{result.Id}   {result.Started.ToLocalTime():g}   {this["Code"]} {result.ExitCode}\n\n{result.Output}\n{result.Error}";
     public IEnumerable<ShortcutRow> ToolRows => Rows(false);
     public IEnumerable<ShortcutRow> BootRows => Rows(true);
-    private IEnumerable<ShortcutRow> Rows(bool restart) => Shortcuts.Items.Where(x => x.Restart == restart)
+    private IEnumerable<ShortcutRow> Rows(bool restart) => Shortcuts.Items.Where(x => !x.Settings && x.Restart == restart)
         .Select(x => new ShortcutRow(x.Id, x.Name.In(polish)));
     public HistoryRow[] HistoryRows { get; private set; } = [];
     public HistoryRow? SelectedHistory { get; set; }

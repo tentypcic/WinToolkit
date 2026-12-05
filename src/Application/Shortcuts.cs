@@ -3,7 +3,7 @@ using WinToolkit.Domain;
 namespace WinToolkit.Application;
 
 public sealed record Shortcut(string Id, Label Name, string Executable, string[] Arguments,
-    bool Restart = false, bool Firmware = false);
+    bool Restart = false, bool Firmware = false, bool Settings = false);
 
 public static class Shortcuts
 {
@@ -11,6 +11,13 @@ public static class Shortcuts
         new(file, new(pl, en), "mmc.exe", [file + ".msc"]);
 
     public static IReadOnlyList<Shortcut> Items { get; } = [
+        new("clean", new("Oczyszczanie dysku", "Disk Cleanup"), "cleanmgr.exe", [], Settings: true),
+        new("update", new("Windows Update", "Windows Update"), "ms-settings:windowsupdate", [], Settings: true),
+        new("power", new("Opcje zasilania", "Power options"), "control.exe", ["powercfg.cpl"], Settings: true),
+        new("button", new("Działanie przycisku zasilania", "Power button action"), "control.exe", ["/name", "Microsoft.PowerOptions", "/page", "pageGlobalSettings"], Settings: true),
+        new("print", new("Klawisz Print Screen", "Print Screen key"), "ms-settings:easeofaccess-keyboard", [], Settings: true),
+        new("icons", new("Ikony pulpitu", "Desktop icons"), "rundll32.exe", ["shell32.dll,Control_RunDLL", "desk.cpl,,0"], Settings: true),
+        new("signin", new("Hasło i opcje logowania", "Password and sign-in options"), "ms-settings:signinoptions", [], Settings: true),
         Console("diskmgmt", "Zarządzanie dyskami", "Disk Management"),
         Console("devmgmt", "Menedżer urządzeń", "Device Manager"),
         Console("compmgmt", "Zarządzanie komputerem", "Computer Management"),

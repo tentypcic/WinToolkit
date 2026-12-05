@@ -14,7 +14,9 @@ public static class ShortcutLauncher
     {
         var item = Shortcuts.Resolve(id, confirmed, SupportsUefi);
         var system = Environment.SystemDirectory;
-        var start = new ProcessStartInfo(Path.Combine(system, item.Executable))
+        var target = item.Executable.StartsWith("ms-settings:", StringComparison.Ordinal)
+            ? item.Executable : Path.Combine(system, item.Executable);
+        var start = new ProcessStartInfo(target)
         {
             WorkingDirectory = system,
             UseShellExecute = true,
