@@ -1,0 +1,163 @@
+using System.ComponentModel;
+using System.IO;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Input;
+using WinToolkit.Application;
+using WinToolkit.Domain;
+using WinToolkit.Infrastructure;
+
+namespace WinToolkit.Desktop;
+
+internal sealed record Choice(Operation Operation, string Title);
+internal sealed record HistoryRow(RunResult Result, string Summary);
+
+internal sealed class ShellModel : INotifyPropertyChanged
+{
+    private readonly OperationService service;
+    private readonly HistoryStore store;
+    private readonly Func<string, string, bool> confirm;
+    private readonly Func<string?> savePath, folder;
+    private readonly Action<bool> setTheme;
+    private CancellationTokenSource? active;
+    private Inventory? pc;
+    private RunResult? result;
+    private bool polish = true, light;
+    private string section = "Home", search = "", statusKey = "Ready", extra = "";
+    private Choice? selected;
+
+    public ShellModel(OperationService service, HistoryStore store, Func<string,string,bool> confirm,
+        Func<string?> savePath, Func<string?> folder, Action<bool> setTheme)
+    {
+        this.service = service;
+        this.store = store;
+        this.confirm = confirm;
+        this.savePath = savePath;
+        this.folder = folder;
+        this.setTheme = setTheme;
+        Navigate = new UiCommand(async p => { section = (string)p!; Notify(); if (section == "History") await Guard(LoadHistory); }, () => !IsBusy);
+        Theme = new UiCommand(_ => { light = !light; this.setTheme(light); });
+        Language = new UiCommand(_ => { polish = !polish; RefreshChoices(); Notify(); });
+        Quick = new UiCommand(async p => await Guard(() => Execute((string)p!)), () => !IsBusy);
+        Run = new UiCommand(async _ => await Guard(() => Execute(Selected!.Operation.Id)), () => !IsBusy && Selected != null);
+        Cancel = new UiCommand(_ => RequestCancel(), () => active != null);
+        Browse = new UiCommand(async _ => await Guard(BrowseAsync), () => !IsBusy);
+        Export = new UiCommand(async _ => await Guard(ExportAsync), () => !IsBusy && result != null);
+        OpenResult = new UiCommand(_ => { result = SelectedHistory!.Result; section = "Home"; SetStatus("Ready"); }, () => !IsBusy && SelectedHistory != null);
+        RefreshChoices();
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+    private void Notify(string? key = null)
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(key));
+        CommandManager.InvalidateRequerySuggested();
+    }
+    public string this[string key] => Strings.Text[key].In(polish);
+    public ICommand Navigate { get; }
+    public ICommand Theme { get; }
+    public ICommand Language { get; }
+    public ICommand Quick { get; }
+    public ICommand Run { get; }
+    public ICommand Cancel { get; }
+    public ICommand Browse { get; }
+    public ICommand Export { get; }
+    public ICommand OpenResult { get; }
+    public string Heading => this[section];
+    public string Status => this[statusKey] + extra;
+    public bool IsBusy { get; private set; }
+    private Visibility Visible(string page) => page == section ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility HomeVisible => Visible("Home");
+    public Visibility LibraryVisible => Visible("Library");
+    public Visibility VentoyVisible => Visible("Ventoy");
+    public Visibility HistoryVisible => Visible("History");
+    public string OS => pc?.OS ?? "—";
+    public string Cpu => pc?.Cpu ?? "—";
+    public string Ram => pc?.Ram ?? "—";
+    public string Disk => pc?.Disk ?? "—";
+    public string Privilege => pc == null ? "—" : this[pc.Elevated ? "Admin" : "User"];
+    public string Search
+    {
+        get => search;
+        set { search = value; RefreshChoices(); Notify(nameof(Choices)); }
+    }
+    public Choice[] Choices { get; private set; } = [];
+    public Choice? Selected
+    {
+        get => selected;
+        set { selected = value; Notify(nameof(Detail)); Notify(nameof(Preview)); }
+    }
+    public string Detail => Selected is { Operation: var op }
+        ? $"{op.Description.In(polish)}\n{this[op.Impact == Impact.Read ? "Read" : "Change"]}  ·  {this[op.Admin ? "Admin" : "User"]}  ·  Windows 10 / 11 x64" : "";
+    public string Preview => Selected?.Operation.Preview ?? "";
+    public string Output => result == null ? "" : $"{result.Id}   {result.Started.ToLocalTime():g}   {this["Code"]} {result.ExitCode}\n\n{result.Output}\n{result.Error}";
+    public string FolderPath { get; private set; } = "";
+    public string[] Files { get; private set; } = [];
+    public HistoryRow[] HistoryRows { get; private set; } = [];
+    public HistoryRow? SelectedHistory { get; set; }
+    private void RefreshChoices()
+    {
+        var id = Selected?.Operation.Id;
+        Choices = Catalog.Items.Where(x => (x.Title.In(polish) + " " + x.Preview).Contains(search, StringComparison.OrdinalIgnoreCase))
+            .Select(x => new Choice(x, x.Title.In(polish))).ToArray();
+        Selected = Choices.FirstOrDefault(x => x.Operation.Id == id) ?? Choices.FirstOrDefault();
+        Notify(nameof(Selected));
+    }
+    private void SetStatus(string key, string details = "") { statusKey = key; extra = details; Notify(); }
+    public Task InitializeAsync() => Guard(async () => { pc = await Task.Run(Inventory.Capture); });
+    public void RequestCancel() => active?.Cancel();
+    private async Task Guard(Func<Task> work)
+    {
+        if (IsBusy) return;
+        IsBusy = true;
+        SetStatus("Working");
+        try { await work(); if (statusKey == "Working") SetStatus("Done"); }
+        catch (OperationCanceledException) { SetStatus("Aborted"); }
+        catch (TimeoutException) { SetStatus("Limit"); }
+        catch (Exception e) { SetStatus("Failed", " · " + e.Message); }
+        finally { IsBusy = false; Notify(); }
+    }
+    private async Task Execute(string id)
+    {
+        var op = Catalog.Items.Single(x => x.Id == id);
+        if (op.Admin && pc?.Elevated != true) { SetStatus("NeedsAdmin"); return; }
+        bool confirmed = op.Impact == Impact.Change && confirm($"{op.Description.In(polish)}\n\n{op.Preview}", this["Confirm"]);
+        if (op.Impact == Impact.Change && !confirmed) { SetStatus("Aborted"); return; }
+        section = "Home";
+        result = null;
+        using var source = new CancellationTokenSource();
+        active = source;
+        Notify();
+        try { result = await Task.Run(() => service.ExecuteAsync(id, confirmed, pc?.Elevated == true, source.Token)); }
+        finally { active = null; Notify(); }
+        try { await store.SaveAsync(result); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        { SetStatus("Storage", " · " + e.Message); return; }
+        SetStatus("Code", $" {result.ExitCode}");
+    }
+    private async Task LoadHistory()
+    {
+        var rows = await Task.Run(store.RecentAsync);
+        HistoryRows = rows.Select(r => new HistoryRow(r, $"{r.Started.ToLocalTime():g}   {r.Id}   [{r.ExitCode}]")).ToArray();
+        SelectedHistory = null;
+    }
+    private async Task ExportAsync()
+    {
+        if (savePath() is not { } path) { SetStatus("Aborted"); return; }
+        var report = new { schemaVersion = 1, exportedAt = DateTimeOffset.UtcNow, computer = pc, operation = result };
+        var json = JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true });
+        var temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try { await File.WriteAllTextAsync(temp, json); File.Move(temp, path, true); }
+        finally { File.Delete(temp); }
+        SetStatus("Saved");
+    }
+    private async Task BrowseAsync()
+    {
+        if (folder() is not { } path) { SetStatus("Aborted"); return; }
+        var extensions = new HashSet<string>([".iso", ".wim", ".vhd", ".vhdx", ".exe", ".msi", ".zip", ".7z"], StringComparer.OrdinalIgnoreCase);
+        var names = await Task.Run(() => Directory.EnumerateFiles(path).Where(p => extensions.Contains(Path.GetExtension(p)))
+            .Take(500).Select(p => Path.GetFileName(p)).Order(StringComparer.CurrentCultureIgnoreCase).ToArray());
+        Files = names;
+        FolderPath = path;
+    }
+}
