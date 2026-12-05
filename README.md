@@ -1,23 +1,52 @@
-# WinToolkit 0.2
-Centrum serwisowe Windows w C# i WPF. [Specyfikacja i harmonogram](docs/Projekt.md).
+# WinToolkit
 
-## Uruchomienie
+Przenośny zestaw narzędzi do serwisowania Windows. Na laptopie przy maszynie sprawdzisz adresację przed połączeniem z PLC, otworzysz Menedżer urządzeń i zapiszesz wynik diagnostyki do raportu. Aplikacja działa offline.
 
-Rozpakuj wydanie win-x64 i uruchom WinToolkit.exe z dysku lub partycji danych pendrive’a. Wybierz **Sprawdź sieć**, odczytaj wynik, następnie **Eksportuj raport**. Dane diagnostyczne pozostają lokalne. Historia ukończonych poleceń znajduje się w %LOCALAPPDATA%/WinToolkit/History. Widok pokazuje ostatnie 50 zapisów. Eksport zawiera pełny wynik i bieżące dane komputera. Historia nie ma automatycznej retencji w 0.2.
+**Wersja 0.2 · Windows 10 i 11 x64 · interfejs polski i angielski**
 
-## Zakres 0.2
+## Pierwsze uruchomienie
 
-Pulpit z danymi systemu, CPU, fizycznej pamięci i wolnego miejsca, PL/EN, motywy, 11 operacji, historia, raport JSON oraz zakładka Skróty Windows z 11 narzędziami systemowymi i dwiema opcjami rozruchu. Restart wymaga potwierdzenia. UEFI wymaga zgodnego firmware, a wybór trybu awaryjnego odbywa się w środowisku odzyskiwania Windows. Wybór języka i motywu obowiązuje do zamknięcia programu. Operacja zmieniająca pamięć DNS wymaga potwierdzenia i uruchomienia z tokenem administratora. Pozostałe polecenia są odczytowe. Anulowanie zatrzymuje uruchomiony proces; rozpoczęte zmiany mogą już obowiązywać.
+1. Rozpakuj `WinToolkit-0.2.0-win-x64.zip` na dysk lub pendrive serwisowy.
+2. Uruchom `WinToolkit.exe` jako zwykły użytkownik. Gotowe wydanie zawiera środowisko .NET.
+3. Na pulpicie kliknij **Sprawdź sieć**. Odszukaj kartę Ethernet i sprawdź jej adres IPv4 oraz maskę.
+4. Kliknij **Eksportuj raport**, jeśli chcesz zachować wynik sprzed zmiany ustawień.
+
+## Gdzie kliknąć podczas serwisu?
+
+| Co chcesz zrobić | Ścieżka w aplikacji |
+|---|---|
+| Zmienić IP laptopa do połączenia z PLC | **Skróty Windows → Połączenia sieciowe**. Kliknij prawym przyciskiem właściwą kartę Ethernet, wybierz **Właściwości** i otwórz **Protokół internetowy w wersji 4 (TCP/IPv4)**. |
+| Sprawdzić dysk podłączony przez adapter USB | **Skróty Windows → Zarządzanie dyskami**. Odszukaj dysk po pojemności i sprawdź jego partycje oraz literę woluminu. |
+| Sprawdzić numer portu adaptera USB–RS485 | **Skróty Windows → Menedżer urządzeń → Porty (COM i LPT)**. Odczytaj numer COM przypisany do adaptera. |
+| Otworzyć klasyczny Panel sterowania | **Skróty Windows → Panel sterowania**. |
+| Wrócić do wcześniejszego pomiaru | **Historia operacji**. Wybierz wpis i kliknij **Otwórz wynik**. |
+
+## Co zawiera wersja 0.2?
+
+**Pulpit** pokazuje wersję systemu, procesor, pamięć RAM, wolne miejsce na dysku systemowym i poziom uprawnień. Język oraz jasny lub ciemny motyw możesz przełączyć na czas bieżącej sesji.
+
+**Biblioteka poleceń** zawiera 11 operacji. Możesz sprawdzić m.in. trasy sieciowe, adresy MAC, procesy, usługi, sterowniki i profile zapory. Przed wykonaniem widzisz polecenie z argumentami. Opróżnienie pamięci DNS wymaga uprawnień administratora i potwierdzenia. Anulowanie zatrzymuje proces, ale wykonana już zmiana może nadal obowiązywać.
+
+**Skróty Windows** otwierają 11 narzędzi systemowych. Dodatkowo w sekcji **Rozruch i odzyskiwanie** możesz wybrać restart do ustawień UEFI albo do opcji rozruchu. Zapisz pracę przed potwierdzeniem restartu. W trybie UEFI potrzebne jest zgodne oprogramowanie układowe. Aby włączyć tryb awaryjny, po restarcie wybierz **Rozwiąż problemy → Opcje zaawansowane → Ustawienia uruchamiania → Uruchom ponownie → 4**.
+
+**Historia i raporty** pozostają na obsługiwanym komputerze. WinToolkit zapisuje wyniki ukończonych poleceń w `%LOCALAPPDATA%\WinToolkit\History` i wyświetla 50 ostatnich wpisów. Starsze pliki pozostają w folderze do ręcznego usunięcia. Eksport JSON zawiera wynik wybranej operacji i bieżące dane komputera.
 
 ## Budowanie i testy
 
-Wymagany .NET 10 SDK. Na Windows:
+Do pracy nad kodem potrzebujesz .NET 10 SDK. W katalogu rozwiązania na Windows wykonaj:
 
 ~~~powershell
 dotnet build WinToolkit.sln -c Release
 dotnet test tests/Tests -c Release
 dotnet run --project src/Desktop
+~~~
+
+Aby zbudować samodzielny EXE w folderze `portable`:
+
+~~~powershell
 dotnet publish src/Desktop -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -o portable
 ~~~
 
-Testy przenośne na Linux: dotnet test tests/Tests --filter "Platform!=Windows". CI na Windows dodatkowo uruchamia rzeczywiste ipconfig i sprawdza otwarcie okna opublikowanego EXE. Ręczna kwalifikacja na Windows 10/11 i fizycznym nośniku stanowi kolejny krok przed wydaniem produkcyjnym.
+Na Linuksie testy przenośne uruchomisz poleceniem `dotnet test tests/Tests --filter "Platform!=Windows"`. GitHub Actions na Windows sprawdza także wykonanie `ipconfig`, start opublikowanego EXE oraz otwarcie zakładki ze skrótami. Ręczne próby na Windows 10 i 11 oraz fizycznym pendrivie pozostają częścią odbioru wydania produkcyjnego.
+
+Docelowy zakres 19 modułów, architekturę i plan rozbudowy biblioteki do 300–500 poleceń opisuje [specyfikacja projektu](docs/Projekt.md).
