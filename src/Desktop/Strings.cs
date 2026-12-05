@@ -5,6 +5,7 @@ internal static class Strings
 {
     internal static readonly Dictionary<string, Label> Text = new()
     {
+        ["Author"] = new("Autor:", "Author:"),
         ["Home"] = new("Pulpit", "Dashboard"), ["Library"] = new("Biblioteka poleceń", "Command library"),
         ["History"] = new("Historia operacji", "Operation history"), ["Shortcuts"] = new("Skróty Windows", "Windows shortcuts"),
         ["Theme"] = new("Zmień motyw", "Switch theme"), ["Language"] = new("English", "Polski"),

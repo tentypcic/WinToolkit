@@ -1,4 +1,6 @@
 using System.ComponentModel;
+using System.Diagnostics;
+using System.Reflection;
 using System.IO;
 using System.Text.Json;
 using System.Windows;
@@ -34,6 +36,11 @@ internal sealed class ShellModel : INotifyPropertyChanged
         this.confirm = confirm;
         this.savePath = savePath;
         this.setTheme = setTheme;
+        OpenRepository = new UiCommand(_ =>
+        {
+            try { Process.Start(new ProcessStartInfo("https://github.com/tentypcic/WinToolkit") { UseShellExecute = true })?.Dispose(); }
+            catch (Exception e) when (e is Win32Exception or InvalidOperationException) { SetStatus("Failed", " · " + e.Message); }
+        });
         Navigate = new UiCommand(async p => { section = (string)p!; Notify(); if (section == "History") await Guard(LoadHistory); }, () => !IsBusy);
         Theme = new UiCommand(_ => { light = !light; this.setTheme(light); });
         Language = new UiCommand(_ => { polish = !polish; RefreshChoices(); Notify(); });
@@ -53,6 +60,9 @@ internal sealed class ShellModel : INotifyPropertyChanged
         CommandManager.InvalidateRequerySuggested();
     }
     public string this[string key] => Strings.Text[key].In(polish);
+    public string ProductTitle { get; } = $"WinToolkit {typeof(ShellModel).Assembly.GetName().Version!.ToString(3)}";
+    public string Author { get; } = typeof(ShellModel).Assembly.GetCustomAttribute<AssemblyCompanyAttribute>()!.Company;
+    public ICommand OpenRepository { get; }
     public ICommand Navigate { get; }
     public ICommand Theme { get; }
     public ICommand Language { get; }

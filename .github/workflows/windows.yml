@@ -32,6 +32,11 @@ jobs:
               $condition = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty, $name)
               $window.FindFirst([Windows.Automation.TreeScope]::Descendants, $condition)
             }
+            $version = ([xml](Get-Content Directory.Build.props -Raw)).Project.PropertyGroup.Version
+            if ($window.Current.Name -ne "WinToolkit $version") { throw "Missing version in window title" }
+            foreach ($label in 'tentypcic','GitHub') {
+              if (!(Find-Button $label)) { throw "Missing project information: $label" }
+            }
             if (Find-Button 'Ventoy') { throw "Obsolete navigation item is present" }
             $shortcuts = Find-Button 'Skróty Windows'
             if (!$shortcuts) { throw "Shortcuts navigation is missing" }

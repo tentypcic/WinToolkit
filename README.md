@@ -2,11 +2,13 @@
 
 Przenośny zestaw narzędzi do serwisowania Windows. Na laptopie przy maszynie sprawdzisz adresację przed połączeniem z PLC, otworzysz Menedżer urządzeń i zapiszesz wynik diagnostyki do raportu. Aplikacja działa offline.
 
-**Wersja 0.2 · Windows 10 i 11 x64 · interfejs polski i angielski**
+**Wersja 0.2.1 · Windows 10 i 11 x64 · interfejs polski i angielski**
+
+**Autor:** tentypcic · [Repozytorium projektu na GitHubie](https://github.com/tentypcic/WinToolkit)
 
 ## Pierwsze uruchomienie
 
-1. Rozpakuj `WinToolkit-0.2.0-win-x64.zip` na dysk lub pendrive serwisowy.
+1. Rozpakuj `WinToolkit-0.2.1-win-x64.zip` na dysk lub pendrive serwisowy.
 2. Uruchom `WinToolkit.exe` jako zwykły użytkownik. Gotowe wydanie zawiera środowisko .NET.
 3. Na pulpicie kliknij **Sprawdź sieć**. Odszukaj kartę Ethernet i sprawdź jej adres IPv4 oraz maskę.
 4. Kliknij **Eksportuj raport**, jeśli chcesz zachować wynik sprzed zmiany ustawień.
