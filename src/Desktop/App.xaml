@@ -3,6 +3,62 @@
   <SolidColorBrush x:Key="Ground" Color="#101720"/><SolidColorBrush x:Key="Card" Color="#202D40"/>
   <SolidColorBrush x:Key="Ink" Color="#EEF5FF"/><SolidColorBrush x:Key="Accent" Color="#64B6FD"/>
   <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="TextWrapping" Value="Wrap"/></Style>
+  <Style x:Key="AdapterSelector" TargetType="ComboBox">
+    <Setter Property="Background" Value="{DynamicResource Card}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+    <Setter Property="ItemContainerStyle">
+      <Setter.Value>
+        <Style TargetType="ComboBoxItem">
+          <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+          <Setter Property="Template">
+            <Setter.Value>
+              <ControlTemplate TargetType="ComboBoxItem">
+                <Border x:Name="Row" Background="{DynamicResource Card}" BorderBrush="Transparent" BorderThickness="1" Padding="10,6">
+                  <ContentPresenter/>
+                </Border>
+                <ControlTemplate.Triggers>
+                  <Trigger Property="IsSelected" Value="True">
+                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource Ground}"/>
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                  </Trigger>
+                  <Trigger Property="IsHighlighted" Value="True">
+                    <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                  </Trigger>
+                </ControlTemplate.Triggers>
+              </ControlTemplate>
+            </Setter.Value>
+          </Setter>
+        </Style>
+      </Setter.Value>
+    </Setter>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ComboBox">
+          <Grid>
+            <Border x:Name="Field" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource Accent}" BorderThickness="1" CornerRadius="4"/>
+            <ContentPresenter Margin="10,4,30,4" VerticalAlignment="Center" IsHitTestVisible="False"
+                Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"/>
+            <Path HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0"
+                Data="M 0,0 L 4,4 L 8,0" Stroke="{DynamicResource Ink}" StrokeThickness="1.5" IsHitTestVisible="False"/>
+            <ToggleButton Focusable="False" ClickMode="Press"
+                IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+              <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border Background="Transparent"/></ControlTemplate></ToggleButton.Template>
+            </ToggleButton>
+            <Popup x:Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False">
+              <Border MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                  MaxHeight="{TemplateBinding MaxDropDownHeight}" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Accent}" BorderThickness="1">
+                <ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/></ScrollViewer>
+              </Border>
+            </Popup>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Field" Property="BorderThickness" Value="2"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
   <Style TargetType="ListBox">
     <Setter Property="Background" Value="{DynamicResource Card}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/>
   </Style>

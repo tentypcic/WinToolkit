@@ -13,6 +13,8 @@ jobs:
       - run: dotnet build WinToolkit.sln -c Release
       - run: dotnet test tests/Tests -c Release --no-build
       - run: dotnet publish src/Desktop -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -o portable
+      - name: Check adapter selector contrast in both themes
+        run: powershell.exe -NoProfile -STA -File tests/AdapterContrast.ps1
       - name: Start published WPF application
         shell: pwsh
         run: |
