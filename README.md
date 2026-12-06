@@ -16,17 +16,98 @@ WinToolkit is a portable, offline Windows service toolkit. Use it on a field lap
 
 Version 0.3.0 is unsigned. When opened from a download, Windows SmartScreen may show **Unknown publisher**.
 
-## Windows maintenance
+## Feature guide
 
-Open **Windows maintenance** for Disk Cleanup, Windows Update, power plans, power button behavior, Print Screen settings and desktop icons. Windows handles the final selections in its own dialogs. Online updates require access to the configured update source.
+| Tab | Use it to |
+|---|---|
+| [Dashboard](#dashboard) | Identify the computer, inspect the network or system, and export the result. |
+| [Command library](#command-library) | Search and run 13 built-in operations with an argument preview. |
+| [Windows shortcuts](#windows-shortcuts) | Open 11 Windows tools and access two restart options. |
+| [Windows maintenance](#windows-maintenance) | Clean up storage, configure Windows, manage a shutdown timer, inspect accounts and make backups. |
+| [Operation history](#operation-history) | Reopen completed command results from previous sessions. |
 
-Schedule a shutdown in 1–10,080 minutes or cancel the pending system shutdown. Confirm the local time before scheduling. Windows may forcibly close running applications when the countdown expires.
+The header shows the application version, author and GitHub link. **Switch theme** toggles the light and dark themes. The language button switches between Polish and English for the current session. Output from Windows tools uses the operating system's language.
 
-Inspect direct members of the local Administrators group, local password requirements and last-change dates. Use Windows sign-in options to change your own password. Password requirements describe policy rather than proof that a password is set.
+### Dashboard
 
-Reveal the firmware OEM product key or explicitly save it to a new plain-text file. Digital licenses may have no firmware key. Key values stay out of WinToolkit reports and history.
+Four cards show the Windows build and architecture, processor model, physical RAM and free space on the system drive. The privilege indicator tells you whether WinToolkit is running as a standard user or administrator.
 
-Back up a selected folder to a new ZIP outside the source tree. Links and junctions are skipped and counted. A cancelled or failed backup does not publish an incomplete ZIP. Restore individual files by extracting the archive.
+| Action | Result |
+|---|---|
+| Inspect network | Runs IP configuration for all adapters. Use the Ethernet adapter's IPv4 address and subnet mask when troubleshooting a PLC connection. |
+| Inspect system | Collects a system inventory and displays the output and exit code. |
+| Export report | Saves a JSON file with the selected command result and current computer details. Available after running a command or reopening a result from history. |
+| Cancel | Stops the running command. Any change already applied can remain in effect. |
+
+### Command library
+
+Search by title or command text, select an entry and review its purpose, executable, arguments, impact and required privileges. Choose **Run operation** to open the result on the dashboard. Commands have a two-minute timeout.
+
+| Operation | Windows tool | What you get |
+|---|---|---|
+| IP configuration | `ipconfig /all` | Adapter addresses, subnet masks, gateways, DNS servers and DHCP details. |
+| Routing table | `route print` | Routes Windows can use to reach a destination. |
+| ARP cache | `arp -a` | Cached IP-to-MAC mappings on local networks. |
+| MAC addresses | `getmac /v` | Network interfaces and their physical addresses. |
+| System information | `systeminfo` | Inventory of the running Windows installation and computer. |
+| Process list | `tasklist` | Process names, IDs and memory use. |
+| Active services | `sc.exe query` | Active Windows services and their states. |
+| Driver list | `driverquery` | Registered drivers. |
+| Local administrators | `Get-LocalGroupMember` | Direct members of the local Administrators group, resolved using its built-in SID. |
+| Local account password status | `Get-LocalUser` | Account name, enabled state, password requirement and last password change. The report contains account metadata only. |
+| User groups | `whoami /groups` | Groups present in the current user's access token. |
+| Firewall profiles | `netsh advfirewall show allprofiles` | Windows Firewall settings for each profile. |
+| Flush DNS cache | `ipconfig /flushdns` | Clears cached DNS records. This operation requires administrator privileges and explicit confirmation. |
+
+### Windows shortcuts
+
+Each shortcut opens the corresponding Windows tool. Use that tool's own controls to inspect or change settings.
+
+| Shortcut | What you can do in Windows |
+|---|---|
+| Disk Management | Inspect physical disks, partitions, volumes and assigned drive letters. |
+| Device Manager | Inspect hardware, driver status and COM port numbers. |
+| Computer Management | Open the management console for the local computer. |
+| Services | Inspect service status and startup configuration. |
+| Event Viewer | Read system and application event logs. |
+| Task Scheduler | Inspect and configure scheduled tasks. |
+| Control Panel | Open the classic Windows configuration interface. |
+| Network Connections | Open adapter properties to configure an Ethernet IPv4 address, subnet mask, gateway or DNS. |
+| Programs and Features | Review installed desktop programs and their uninstall options. |
+| Task Manager | Inspect running processes and system performance. |
+| System Information | Browse detailed hardware, firmware and Windows configuration in the native viewer. |
+
+**Startup and recovery** offers two actions. Save open documents before confirming either restart.
+
+- **Restart to UEFI settings** requests a restart into firmware setup on a compatible UEFI system.
+- **Startup options and Safe Mode** restarts into Windows recovery. Choose **Troubleshoot → Advanced options → Startup Settings → Restart**, then **4** for Safe Mode or **5** for Safe Mode with Networking. Encrypted devices may require the BitLocker recovery key.
+
+### Windows maintenance
+
+| Control | What happens when you use it |
+|---|---|
+| Disk Cleanup | Opens the Windows cleanup utility. Choose the files to remove and confirm in Windows. |
+| Windows Update | Opens the update page to check for, download or install updates. Downloading requires access to the configured update source. |
+| Power options | Opens the classic power-plan settings. |
+| Power button action | Opens the power controls for choosing what pressing the hardware button does. Available actions depend on the device. |
+| Print Screen key | Opens keyboard accessibility settings, where supported Windows builds expose the screen-capture preference. |
+| Desktop icons | Opens the settings for standard desktop icons such as This PC and Recycle Bin. |
+| Schedule shutdown | Enter a delay of 1–10,080 minutes. Review the local shutdown time and confirm. When the countdown expires, Windows can force applications to close, so save your work. |
+| Cancel shutdown | After confirmation, asks Windows to abort the computer's pending shutdown or restart. |
+| Local administrators | Runs the membership report and opens the result on the dashboard. |
+| Password status | Runs the local account report. A password requirement describes account policy. |
+| Password and sign-in options | Opens Windows settings for your own sign-in methods. To remove a local account password where policy permits, use **Password → Change**, enter the current password and leave the new password blank. |
+| Show Windows OEM key | After confirmation, reads the firmware key and displays it in a separate dialog. A digitally activated installation can have no firmware key. |
+| Back up OEM key | After confirmation, saves the full key to a new plain-text file at the chosen location. Keep this file private. Key values are excluded from WinToolkit history and JSON reports. |
+| Back up folder to ZIP | Choose a source folder, a new archive outside that folder, then confirm. The ZIP includes files, subfolders and empty folders. Links and junctions are skipped and counted. To restore, extract the ZIP to the desired location. |
+| Cancel | Stops an active folder backup. WinToolkit publishes the final archive only after the backup completes. |
+
+### Operation history
+
+Open the tab to load up to 50 recent saved command results. Each entry shows its time, operation ID and exit code. Select an entry and choose **Open result** to review its original output on the dashboard. You can export that result without rerunning the command.
+
+History files stay on the serviced computer under `%LOCALAPPDATA%\WinToolkit\History`. Older files remain on disk until removed manually. The history covers completed command-library operations, including their dashboard and maintenance shortcuts. Opening a native settings panel, scheduling a shutdown and creating a backup are outside this command history.
+
 
 ## Common service tasks
 
@@ -37,13 +118,6 @@ Back up a selected folder to a new ZIP outside the source tree. Links and juncti
 | Find the COM port of a USB–RS485 adapter | **Windows shortcuts → Device Manager → Ports (COM & LPT)**. Look for the adapter and its COM number. |
 | Open the classic Control Panel | **Windows shortcuts → Control Panel**. |
 | Reopen a previous diagnostic result | In **Operation history**, select an entry and choose **Open result**. |
-
-## What's included
-
-- **Dashboard.** View the Windows build, CPU, physical memory, free space on the system drive and current privilege level. Language and theme selections apply to the current session.
-- **Command library.** Search 13 operations covering network routes, MAC addresses, processes, services, drivers and firewall profiles. Review the command and its arguments before running it. Flushing the DNS cache requires administrator privileges and confirmation. Cancelling stops the process. Any changes already applied may remain in effect.
-- **Windows shortcuts.** Open 11 built-in tools. The **Startup and recovery** section also offers a confirmed restart to UEFI settings on compatible systems, or to Windows startup options. Save your work first. For Safe Mode, choose **Troubleshoot → Advanced options → Startup Settings → Restart**, then press **4**.
-- **History and reports.** Completed command results are stored on the serviced computer under `%LOCALAPPDATA%\WinToolkit\History`. The app shows the latest 50 entries. Older files stay in the folder until removed manually. A JSON export includes the selected operation's result and the current computer details.
 
 ## Build and test
 
