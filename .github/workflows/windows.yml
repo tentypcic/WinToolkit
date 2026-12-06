@@ -57,6 +57,13 @@ jobs:
             foreach ($title in 'Windows Update','Klawisz Print Screen','Kopia folderu do ZIP','Lokalni administratorzy','Pokaż klucz OEM Windows') {
               if (!(Find-Button $title)) { throw "Missing maintenance action: $title" }
             }
+            $profiles = Find-Button 'Profile sieciowe'
+            $profiles.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+            for ($i = 0; $i -lt 20; $i++) {
+              if (Find-Button 'Zastosuj profil') { break }
+              Start-Sleep -Milliseconds 250
+            }
+            if (!(Find-Button 'Zastosuj profil')) { throw "Missing network profile action" }
           } finally {
             if (!$app.HasExited) { $app.Kill() }
           }

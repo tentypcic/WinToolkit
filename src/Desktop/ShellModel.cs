@@ -43,7 +43,8 @@ internal sealed partial class ShellModel : INotifyPropertyChanged
             try { Process.Start(new ProcessStartInfo("https://github.com/tentypcic/WinToolkit") { UseShellExecute = true })?.Dispose(); }
             catch (Exception e) when (e is Win32Exception or InvalidOperationException) { SetStatus("Failed", " · " + e.Message); }
         });
-        Navigate = new UiCommand(async p => { section = (string)p!; Notify(); if (section == "History") await Guard(LoadHistory); }, () => !IsBusy);
+        NetworkAction = new UiCommand(async p => await Guard(() => ProfileActionAsync((string)p!)), () => !IsBusy);
+        Navigate = new UiCommand(async p => { section = (string)p!; Notify(); if (section == "History") await Guard(LoadHistory); if (section == "Profiles") await Guard(RefreshAdapters); }, () => !IsBusy);
         Theme = new UiCommand(_ => { light = !light; this.setTheme(light); });
         Language = new UiCommand(_ => { polish = !polish; RefreshChoices(); Notify(); });
         Quick = new UiCommand(async p => await Guard(() => Execute((string)p!)), () => !IsBusy);

@@ -2,19 +2,19 @@
 
 WinToolkit is a portable, offline Windows service toolkit. Use it on a field laptop to check the Ethernet configuration before connecting to a PLC, find a USB–RS485 adapter in Device Manager, or save a diagnostic report before changing settings.
 
-**Version 0.3.0 · Windows 10 and 11 (x64) · English and Polish**  
+**Version 0.4.0 · Windows 10 and 11 (x64) · English and Polish**  
 **Author:** tentypcic · [GitHub repository](https://github.com/tentypcic/WinToolkit)
 
 ![WinToolkit 0.2.2 dashboard in Polish, showing the Windows build, CPU, RAM, free disk space and diagnostic actions in dark mode](docs/images/dashboard.webp)
 
 ## Quick start
 
-1. Extract `WinToolkit-0.3.0-win-x64.zip` to a local drive or service USB stick.
+1. Extract `WinToolkit-0.4.0-win-x64.zip` to a local drive or service USB stick.
 2. Run `WinToolkit.exe` as a standard user. The portable build includes the .NET runtime.
 3. For the English interface, click **English** in the upper-right corner. On the dashboard, choose **Inspect network** and locate the Ethernet adapter's IPv4 address and subnet mask.
 4. Choose **Export report** to keep a record of the configuration before making changes.
 
-Version 0.3.0 is unsigned. When opened from a download, Windows SmartScreen may show **Unknown publisher**.
+Version 0.4.0 is unsigned. When opened from a download, Windows SmartScreen may show **Unknown publisher**.
 
 ## Feature guide
 
@@ -24,6 +24,7 @@ Version 0.3.0 is unsigned. When opened from a download, Windows SmartScreen may 
 | [Command library](#command-library) | Search and run 13 built-in operations with an argument preview. |
 | [Windows shortcuts](#windows-shortcuts) | Open 11 Windows tools and access two restart options. |
 | [Windows maintenance](#windows-maintenance) | Clean up storage, configure Windows, manage a shutdown timer, inspect accounts and make backups. |
+| [Network profiles](#network-profiles) | Save and switch named IPv4 configurations per adapter. |
 | [Operation history](#operation-history) | Reopen completed command results from previous sessions. |
 
 The header shows the application version, author and GitHub link. **Switch theme** toggles the light and dark themes. The language button switches between Polish and English for the current session. Output from Windows tools uses the operating system's language.
@@ -101,6 +102,12 @@ Each shortcut opens the corresponding Windows tool. Use that tool's own controls
 | Back up OEM key | After confirmation, saves the full key to a new plain-text file at the chosen location. Keep this file private. Key values are excluded from WinToolkit history and JSON reports. |
 | Back up folder to ZIP | Choose a source folder, a new archive outside that folder, then confirm. The ZIP includes files, subfolders and empty folders. Links and junctions are skipped and counted. To restore, extract the ZIP to the desired location. |
 | Cancel | Stops an active folder backup. WinToolkit publishes the final archive only after the backup completes. |
+
+### Network profiles
+
+Select your Ethernet or Wi-Fi adapter. The editor starts with its addressing mode. Save the current configuration under a name such as **Office**, or enter a static IPv4 address, subnet mask and optional gateway for a PLC workstation. Select DHCP to save an automatic profile. Profiles persist per Windows user and adapter ID under `%LOCALAPPDATA%\WinToolkit\Networks`.
+
+Select a saved profile and choose **Apply profile**. Applying requires an elevated WinToolkit session and confirmation of the adapter and the before/after addressing. The previous configuration is saved before the change and can be selected to switch back. Changes may disconnect active sessions. DNS settings and IPv6 are outside the profile scope. Switching is limited to simple IPv4 configurations with at most one address and gateway. Use **Refresh adapters** to check the assigned address, particularly after enabling DHCP.
 
 ### Operation history
 

@@ -15,6 +15,7 @@
    <Button Content="{Binding [Library]}" Command="{Binding Navigate}" CommandParameter="Library"/>
    <Button Content="{Binding [Shortcuts]}" Command="{Binding Navigate}" CommandParameter="Shortcuts"/>
    <Button Content="{Binding [Maintenance]}" Command="{Binding Navigate}" CommandParameter="Maintenance"/>
+   <Button Content="{Binding [Profiles]}" Command="{Binding Navigate}" CommandParameter="Profiles"/>
    <Button Content="{Binding [History]}" Command="{Binding Navigate}" CommandParameter="History"/>
   </StackPanel>
   <DockPanel>
@@ -67,6 +68,29 @@
       <TextBlock Text="{Binding [BackupTitle]}" FontSize="18" Margin="0,14,0,6"/>
       <WrapPanel><Button Content="{Binding [Oem]}" Command="{Binding ServiceAction}" CommandParameter="key"/><Button Content="{Binding [SaveKey]}" Command="{Binding ServiceAction}" CommandParameter="savekey"/>
        <Button Content="{Binding [Backup]}" Command="{Binding ServiceAction}" CommandParameter="backup"/><Button Content="{Binding [Cancel]}" Command="{Binding Cancel}"/></WrapPanel>
+     </StackPanel>
+    </ScrollViewer>
+    <ScrollViewer Visibility="{Binding ProfilesVisible}" VerticalScrollBarVisibility="Auto">
+     <StackPanel>
+      <TextBlock Text="{Binding [AdapterLabel]}" FontSize="17"/>
+      <DockPanel><Button DockPanel.Dock="Right" Content="{Binding [RefreshNet]}" Command="{Binding NetworkAction}" CommandParameter="refresh"/>
+       <ComboBox ItemsSource="{Binding Adapters}" SelectedItem="{Binding Adapter}" DisplayMemberPath="Name" VerticalContentAlignment="Center"/></DockPanel>
+      <TextBlock Text="{Binding CurrentAddress}" Margin="0,6" FontWeight="SemiBold"/>
+      <TextBlock Text="{Binding [SavedProfiles]}" FontSize="17" Margin="0,10,0,4"/>
+      <ListBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding ChosenProfile}" MaxHeight="175" MinHeight="42">
+       <ListBox.ItemTemplate><DataTemplate><StackPanel Orientation="Horizontal"><TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="0,0,12,0"/><TextBlock Text="{Binding Config.Summary}"/></StackPanel></DataTemplate></ListBox.ItemTemplate>
+      </ListBox>
+      <WrapPanel><Button Content="{Binding [ApplyProfile]}" Command="{Binding NetworkAction}" CommandParameter="apply"/><Button Content="{Binding [DeleteProfile]}" Command="{Binding NetworkAction}" CommandParameter="delete"/></WrapPanel>
+      <TextBlock Text="{Binding [EditNet]}" FontSize="17" Margin="0,14,0,4"/>
+      <TextBlock Text="{Binding [NetHint]}" Margin="0,0,0,6"/>
+      <TextBlock Text="{Binding [ProfileNameLabel]}"/><TextBox Text="{Binding ProfileName,UpdateSourceTrigger=PropertyChanged}" Padding="5" MaxLength="80"/>
+      <CheckBox x:Name="DhcpCheck" Content="DHCP" Foreground="{DynamicResource Ink}" IsChecked="{Binding UseDhcp}" Margin="0,8"/>
+      <UniformGrid Columns="3"><UniformGrid.Style><Style TargetType="UniformGrid"><Style.Triggers><DataTrigger Binding="{Binding IsChecked,ElementName=DhcpCheck}" Value="True"><Setter Property="IsEnabled" Value="False"/><Setter Property="Opacity" Value=".55"/></DataTrigger></Style.Triggers></Style></UniformGrid.Style>
+       <StackPanel><TextBlock Text="IPv4"/><TextBox Text="{Binding NewAddress,UpdateSourceTrigger=PropertyChanged}" Padding="5"/></StackPanel>
+       <StackPanel Margin="6,0"><TextBlock Text="{Binding [MaskLabel]}"/><TextBox Text="{Binding NewMask,UpdateSourceTrigger=PropertyChanged}" Padding="5"/></StackPanel>
+       <StackPanel><TextBlock Text="{Binding [GatewayLabel]}"/><TextBox Text="{Binding NewGateway,UpdateSourceTrigger=PropertyChanged}" Padding="5"/></StackPanel>
+      </UniformGrid>
+      <Button HorizontalAlignment="Left" Content="{Binding [SaveNet]}" Command="{Binding NetworkAction}" CommandParameter="save"/>
      </StackPanel>
     </ScrollViewer>
     <DockPanel Visibility="{Binding HistoryVisible}">
