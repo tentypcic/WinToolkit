@@ -13,7 +13,7 @@ $box.Style = $app.Resources['AdapterSelector']
 $box.Width = 260
 $box.Height = 36
 $box.DisplayMemberPath = 'Name'
-$box.ItemsSource = @([pscustomobject]@{Name='Ethernet'}, [pscustomobject]@{Name='Ethernet 2'})
+$box.ItemsSource = @([IO.FileInfo]::new('Ethernet'), [IO.FileInfo]::new('Ethernet 2'))
 $box.SelectedIndex = 0
 $window = New-Object Windows.Window
 $window.SizeToContent = 'WidthAndHeight'
@@ -22,29 +22,21 @@ function Refresh-Layout {
     $window.UpdateLayout()
     $window.Dispatcher.Invoke([Action]{}, [Windows.Threading.DispatcherPriority]::ApplicationIdle)
 }
-function Assert-Palette($visual, $background, $foreground) {
-    $visual.UpdateLayout()
-    $w = [int]$visual.ActualWidth
-    $h = [int]$visual.ActualHeight
-    if ($w -lt 100 -or $h -lt 10) { throw "Missing rendered control: ${w}x$h" }
-    $bitmap = [Windows.Media.Imaging.RenderTargetBitmap]::new($w,$h,96,96,[Windows.Media.PixelFormats]::Pbgra32)
-    $bitmap.Render($visual)
-    $bytes = New-Object byte[] ($w*$h*4)
-    $bitmap.CopyPixels($bytes,$w*4,0)
-    $bg = 0
-    $ink = 0
-    # Inspect the text region only, excluding the arrow and focus borders.
-    for ($y=3; $y -lt $h-3; $y++) {
-      for ($x=5; $x -lt 95; $x++) {
-        $p = 4*($y*$w+$x)
-        foreach ($c in @($background,$foreground)) {
-          if ([Math]::Abs($bytes[$p]-$c.B) -lt 24 -and [Math]::Abs($bytes[$p+1]-$c.G) -lt 24 -and [Math]::Abs($bytes[$p+2]-$c.R) -lt 24) {
-            if ($c -eq $background) { $bg++ } else { $ink++ }
-          }
-        }
-      }
+function Find-Text($visual, $caption) {
+    if ($visual -is [Windows.Controls.TextBlock] -and $visual.Text -eq $caption) { return $visual }
+    $count = [Windows.Media.VisualTreeHelper]::GetChildrenCount($visual)
+    for ($i=0; $i -lt $count; $i++) {
+        $found = Find-Text ([Windows.Media.VisualTreeHelper]::GetChild($visual,$i)) $caption
+        if ($found) { return $found }
     }
-    if ($bg -lt 50 -or $ink -lt 5) { throw "Adapter text/background missing: background=$bg text=$ink" }
+}
+function Assert-Palette($visual, $part, $caption, $background, $foreground) {
+    $panel = $visual.Template.FindName($part, $visual)
+    $text = Find-Text $visual $caption
+    if (!$text -or $text.ActualWidth -le 0 -or $text.ActualHeight -le 0) { throw "Missing displayed caption $caption in $part" }
+    if ($panel.Background.Color -ne $background -or $text.Foreground.Color -ne $foreground) {
+        throw "$part ($caption): expected $background / $foreground, actual $($panel.Background) / $($text.Foreground)"
+    }
 }
 try {
     $window.Show()
@@ -54,11 +46,11 @@ try {
         $app.Resources['Card'] = [Windows.Media.SolidColorBrush]::new($bg)
         $app.Resources['Ink'] = [Windows.Media.SolidColorBrush]::new($fg)
         Refresh-Layout
-        Assert-Palette $box $bg $fg
+        Assert-Palette $box 'Field' 'Ethernet' $bg $fg
         $box.IsDropDownOpen = $true
         Refresh-Layout
         $row = $box.ItemContainerGenerator.ContainerFromIndex(1)
-        Assert-Palette $row $bg $fg
+        Assert-Palette $row 'Row' 'Ethernet 2' $bg $fg
         $box.IsDropDownOpen = $false
         Refresh-Layout
     }
