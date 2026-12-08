@@ -33,7 +33,7 @@ internal sealed partial class ShellModel
                 }
                 var prompt = minutes.HasValue ? string.Format(this["TimerPrompt"], minutes.Value, DateTime.Now.AddMinutes(minutes.Value)) : this["AbortPrompt"];
                 if (!confirm(prompt, this["Confirm"])) { SetStatus("Aborted"); return; }
-                await WindowsMaintenance.ChangeTimerAsync(minutes, true);
+                await Journal(id == "timer" ? "shutdown.schedule" : "shutdown.cancel", async () => { await WindowsMaintenance.ChangeTimerAsync(minutes, true); return (0, prompt); });
                 SetStatus(minutes.HasValue ? "TimerOn" : "TimerOff", minutes.HasValue ? $" · {DateTime.Now.AddMinutes(minutes.Value):g}" : "");
                 break;
             case "key":
@@ -68,8 +68,13 @@ internal sealed partial class ShellModel
         Notify();
         try
         {
-            var summary = await Task.Run(() => FolderBackup.CreateAsync(source, path, cancel.Token));
-            SetStatus("Done", " · " + string.Format(this["BackupCount"], summary.Files, summary.SkippedLinks) + " · " + path);
+            await Journal("backup.zip", async () =>
+            {
+                var summary = await Task.Run(() => FolderBackup.CreateAsync(source, path, cancel.Token));
+                var details = $"{source} → {path}\n{string.Format(this["BackupCount"], summary.Files, summary.SkippedLinks)} · {this["Verified"]}";
+                SetStatus("Done", " · " + details);
+                return (0, details);
+            }, path);
         }
         finally { active = null; Notify(); }
     }

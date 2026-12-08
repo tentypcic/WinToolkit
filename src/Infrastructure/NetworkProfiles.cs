@@ -44,7 +44,7 @@ public sealed class ProfileStore(string directory)
     public void Delete(NetworkProfile profile) => File.Delete(Location(profile.AdapterId, profile.Id));
 }
 
-public sealed record AdapterSnapshot(Guid Id, int Index, string Name, string Addresses, Ipv4Config? Config);
+public sealed record AdapterSnapshot(Guid Id, int Index, string Name, string Addresses, Ipv4Config? Config, string DnsServers = "", string Gateways = "");
 
 [SupportedOSPlatform("windows")]
 public static class NetworkConfiguration
@@ -66,8 +66,16 @@ public static class NetworkConfiguration
                 else if (addresses.Length == 1) config = new(false, addresses[0].Address.ToString(),
                     addresses[0].IPv4Mask.ToString(), gateways.FirstOrDefault()?.Address.ToString() ?? "");
             }
+            using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(
+                $@"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{{{id}}}");
+            var manual = (key?.GetValue("NameServer") as string ?? "").Split(
+                new[] { ',', ' ', ';' }, StringSplitOptions.RemoveEmptyEntries);
+            var dns = string.Join(",", manual);
+            if (config != null) config = config with { Dns = key != null && Ipv4Config.ValidDns(dns) ? dns : null };
             yield return new(id, ip.Index, nic.Name, string.Join(", ", addresses.Select(a => a.Address.ToString())),
-                config?.IsValid() == true ? config : null);
+                config?.IsValid() == true ? config : null,
+                string.Join(", ", props.DnsAddresses.Where(x => x.AddressFamily == AddressFamily.InterNetwork)),
+                string.Join(", ", gateways.Select(x => x.Address)));
         }
     }
 
@@ -78,14 +86,39 @@ public static class NetworkConfiguration
         var current = Read().SingleOrDefault(x => x.Id == expected.Id);
         if (current == null || current.Config != expected.Config || current.Index != expected.Index)
             throw new InvalidOperationException("Adapter configuration changed.");
-        var args = new List<string> { "interface", "ipv4", "set", "address", $"name={current.Index}" };
-        if (target.Config.Dhcp) args.Add("source=dhcp");
+        if (target.Config.Dns != null && current.Config!.Dns == null)
+            throw new InvalidOperationException("Cannot safely identify the current DNS configuration.");
+        if ((current.Config! with { Dns = target.Config.Dns }) != target.Config)
+            await SetAddress(current.Index, target.Config);
+        if (target.Config.Dns is { } dns && current.Config!.Dns != dns)
+        {
+            var servers = dns.Split(',', StringSplitOptions.RemoveEmptyEntries);
+            string adapter = $"name={current.Index}";
+            if (servers.Length == 0) await Run(["interface","ipv4","set","dnsservers",adapter,"source=dhcp"]);
+            else
+            {
+                await Run(["interface","ipv4","set","dnsservers",adapter,"source=static","address=" + servers[0],"validate=no"]);
+                for (int i = 1; i < servers.Length; i++)
+                    await Run(["interface","ipv4","add","dnsservers",adapter,"address=" + servers[i],$"index={i+1}","validate=no"]);
+            }
+        }
+    }
+
+    private static async Task SetAddress(int index, Ipv4Config config)
+    {
+        var args = new List<string> { "interface", "ipv4", "set", "address", $"name={index}" };
+        if (config.Dhcp) args.Add("source=dhcp");
         else
         {
-            args.AddRange(["source=static", $"address={target.Config.Address}", $"mask={target.Config.Mask}",
-                "gateway=" + (target.Config.Gateway.Length == 0 ? "none" : target.Config.Gateway)]);
+            args.AddRange(["source=static", $"address={config.Address}", $"mask={config.Mask}",
+                "gateway=" + (config.Gateway.Length == 0 ? "none" : config.Gateway)]);
         }
         args.Add("store=persistent");
+        await Run(args);
+    }
+
+    private static async Task Run(IReadOnlyList<string> args)
+    {
         var label = new Label("IPv4", "IPv4");
         var r = await new WindowsRunner().RunAsync(new Operation("network.profile", label, label, "netsh.exe", args), default);
         if (r.ExitCode != 0) throw new IOException($"{r.ExitCode}: {r.Output} {r.Error}".Trim());

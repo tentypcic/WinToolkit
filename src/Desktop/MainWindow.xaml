@@ -1,5 +1,5 @@
 <Window x:Class="WinToolkit.Desktop.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Icon="Assets/WinToolkit.ico" Title="{Binding ProductTitle}" Background="{DynamicResource Ground}" Width="1050" Height="720" MinWidth="780" MinHeight="540" FontFamily="Segoe UI" FontSize="14">
+ PreviewKeyDown="OnWindowKey" Icon="Assets/WinToolkit.ico" Title="{Binding ProductTitle}" Background="{DynamicResource Ground}" Width="1050" Height="720" MinWidth="780" MinHeight="540" FontFamily="Segoe UI" FontSize="14">
  <DockPanel Margin="18">
   <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><Button Content="{Binding [Theme]}" Command="{Binding Theme}"/><Button Content="{Binding [Language]}" Command="{Binding Language}"/></StackPanel>
@@ -11,12 +11,14 @@
    </StackPanel>
   </DockPanel>
   <StackPanel DockPanel.Dock="Left" Width="175" Margin="0,0,12,0">
-   <Button Content="{Binding [Home]}" Command="{Binding Navigate}" CommandParameter="Home"/>
-   <Button Content="{Binding [Library]}" Command="{Binding Navigate}" CommandParameter="Library"/>
-   <Button Content="{Binding [Shortcuts]}" Command="{Binding Navigate}" CommandParameter="Shortcuts"/>
-   <Button Content="{Binding [Maintenance]}" Command="{Binding Navigate}" CommandParameter="Maintenance"/>
-   <Button Content="{Binding [Profiles]}" Command="{Binding Navigate}" CommandParameter="Profiles"/>
-   <Button Content="{Binding [History]}" Command="{Binding Navigate}" CommandParameter="History"/>
+   <Button Click="OpenSearch" Content="{Binding [Find]}" Margin="0,2,6,14"/>
+   <Button Content="{Binding [Home]}" Command="{Binding Navigate}" CommandParameter="Home"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding Section}" Value="Home"><Setter Property="FontWeight" Value="Bold"/><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter Property="BorderThickness" Value="3,0,0,0"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
+   <Button Content="{Binding [Library]}" Command="{Binding Navigate}" CommandParameter="Library"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding Section}" Value="Library"><Setter Property="FontWeight" Value="Bold"/><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter Property="BorderThickness" Value="3,0,0,0"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
+   <Button Content="{Binding [Shortcuts]}" Command="{Binding Navigate}" CommandParameter="Shortcuts"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding Section}" Value="Shortcuts"><Setter Property="FontWeight" Value="Bold"/><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter Property="BorderThickness" Value="3,0,0,0"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
+   <Button Content="{Binding [Maintenance]}" Command="{Binding Navigate}" CommandParameter="Maintenance"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding Section}" Value="Maintenance"><Setter Property="FontWeight" Value="Bold"/><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter Property="BorderThickness" Value="3,0,0,0"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
+   <Button Content="{Binding [Profiles]}" Command="{Binding Navigate}" CommandParameter="Profiles"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding Section}" Value="Profiles"><Setter Property="FontWeight" Value="Bold"/><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter Property="BorderThickness" Value="3,0,0,0"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
+   <Button Content="{Binding [Usb]}" Command="{Binding Navigate}" CommandParameter="Usb"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding Section}" Value="Usb"><Setter Property="FontWeight" Value="Bold"/><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter Property="BorderThickness" Value="3,0,0,0"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
+   <Button Content="{Binding [History]}" Command="{Binding Navigate}" CommandParameter="History"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding Section}" Value="History"><Setter Property="FontWeight" Value="Bold"/><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter Property="BorderThickness" Value="3,0,0,0"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
   </StackPanel>
   <DockPanel>
    <TextBlock DockPanel.Dock="Top" Text="{Binding Heading}" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,10"/>
@@ -30,8 +32,10 @@
       <Border Style="{StaticResource Tile}"><StackPanel><TextBlock Text="{Binding [Free]}"/><TextBlock Text="{Binding Disk}" FontWeight="Bold"/></StackPanel></Border>
      </UniformGrid>
      <TextBlock DockPanel.Dock="Top" Text="{Binding Privilege}" Margin="0,4"/>
-     <WrapPanel DockPanel.Dock="Top"><Button Content="{Binding [Network]}" Command="{Binding Quick}" CommandParameter="network.ip"/><Button Content="{Binding [Inspect]}" Command="{Binding Quick}" CommandParameter="system.info"/><Button Content="{Binding [Save]}" Command="{Binding Export}"/><Button Content="{Binding [Cancel]}" Command="{Binding Cancel}"/></WrapPanel>
-     <TextBox Text="{Binding Output,Mode=OneWay}" IsReadOnly="True" Margin="0,8,0,0" Padding="12" FontFamily="Consolas" Background="{DynamicResource Card}" Foreground="{DynamicResource Ink}" BorderThickness="0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"/>
+     <TextBlock DockPanel.Dock="Top" Text="{Binding [Favorites]}" FontSize="17" Margin="0,8,0,4"/>
+     <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding FavoriteActions}" MaxHeight="110"><ItemsControl.Template><ControlTemplate TargetType="ItemsControl"><ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsPresenter/></ScrollViewer></ControlTemplate></ItemsControl.Template><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate><Button Content="{Binding Title}" Command="{Binding DataContext.PerformAction,RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+     <WrapPanel DockPanel.Dock="Top"><Button Content="{Binding [Save]}" Command="{Binding Export}"/><Button Content="{Binding [Cancel]}" Command="{Binding Cancel}"/></WrapPanel>
+     <TextBox Visibility="{Binding OutputVisible}" Text="{Binding Output,Mode=OneWay}" IsReadOnly="True" Margin="0,8,0,0" Padding="12" FontFamily="Consolas" Background="{DynamicResource Card}" Foreground="{DynamicResource Ink}" BorderThickness="0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"/>
     </DockPanel>
     <DockPanel Visibility="{Binding LibraryVisible}">
      <TextBlock DockPanel.Dock="Top" Text="{Binding [Search]}"/><TextBox DockPanel.Dock="Top" Text="{Binding Search,UpdateSourceTrigger=PropertyChanged}" Padding="6" Margin="0,4,0,8"/>
@@ -93,13 +97,27 @@
        <StackPanel Margin="6,0"><TextBlock Text="{Binding [MaskLabel]}"/><TextBox Text="{Binding NewMask,UpdateSourceTrigger=PropertyChanged}" Padding="5"/></StackPanel>
        <StackPanel><TextBlock Text="{Binding [GatewayLabel]}"/><TextBox Text="{Binding NewGateway,UpdateSourceTrigger=PropertyChanged}" Padding="5"/></StackPanel>
       </UniformGrid>
+      <CheckBox x:Name="DnsCheck" Content="{Binding [Dns]}" Foreground="{DynamicResource Ink}" IsChecked="{Binding ManageDns}" Margin="0,8"/>
+      <TextBlock Text="{Binding [DnsOrder]}"/><TextBox IsEnabled="{Binding IsChecked,ElementName=DnsCheck}" Text="{Binding NewDns,UpdateSourceTrigger=PropertyChanged}" Padding="5"/>
       <Button HorizontalAlignment="Left" Content="{Binding [SaveNet]}" Command="{Binding NetworkAction}" CommandParameter="save"/>
      </StackPanel>
     </ScrollViewer>
+    <DockPanel Visibility="{Binding UsbVisible}">
+     <TextBlock DockPanel.Dock="Top" Text="{Binding [UsbHelp]}" Margin="0,4,0,12"/>
+     <WrapPanel DockPanel.Dock="Top"><Button Content="{Binding [Capture]}" Command="{Binding UsbAction}" CommandParameter="capture"/><Button Content="{Binding [Compare]}" IsEnabled="{Binding CanCompare}" Command="{Binding UsbAction}" CommandParameter="compare"/><Button Content="{Binding [Cancel]}" Command="{Binding Cancel}"/></WrapPanel>
+     <TextBlock DockPanel.Dock="Top" Text="{Binding UsbBaselineTime}" Margin="0,8"/>
+     <TextBox Text="{Binding UsbReport,Mode=OneWay}" Padding="10" VerticalScrollBarVisibility="Auto" IsReadOnly="True"/>
+    </DockPanel>
     <DockPanel Visibility="{Binding HistoryVisible}">
      <Button DockPanel.Dock="Bottom" Content="{Binding [Open]}" Command="{Binding OpenResult}"/>
      <ListBox ItemsSource="{Binding HistoryRows}" DisplayMemberPath="Summary" SelectedItem="{Binding SelectedHistory}"/>
     </DockPanel>
+    <Border Visibility="{Binding PaletteVisible}" Background="{DynamicResource Ground}" Padding="12" KeyboardNavigation.TabNavigation="Cycle">
+     <DockPanel><DockPanel DockPanel.Dock="Top"><Button DockPanel.Dock="Right" Content="{Binding [Close]}" Click="CloseSearch"/><TextBox x:Name="PaletteQuery" AutomationProperties.Name="{Binding [Find]}" Text="{Binding Query,UpdateSourceTrigger=PropertyChanged}" Padding="6" Margin="0,2,8,2"/></DockPanel>
+      <WrapPanel DockPanel.Dock="Bottom"><Button Content="{Binding [OpenAction]}" Command="{Binding PerformAction}" CommandParameter="{Binding SelectedItem,ElementName=PaletteRows}"/><Button Content="{Binding [Pin]}" Command="{Binding PinAction}" CommandParameter="{Binding SelectedItem,ElementName=PaletteRows}"/></WrapPanel>
+      <TextBlock DockPanel.Dock="Top" Visibility="{Binding NoMatches}" Text="{Binding [NoMatches]}" Margin="0,8"/>
+      <ListBox x:Name="PaletteRows" ItemsSource="{Binding SearchResults}" DisplayMemberPath="Caption" MouseDoubleClick="RunSearchResult"><ListBox.ItemContainerStyle><Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}"><Setter Property="AutomationProperties.Name" Value="{Binding Caption}"/></Style></ListBox.ItemContainerStyle></ListBox></DockPanel>
+    </Border>
    </Grid>
   </DockPanel>
  </DockPanel>

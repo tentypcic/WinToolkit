@@ -44,7 +44,7 @@ internal sealed partial class ShellModel : INotifyPropertyChanged
             catch (Exception e) when (e is Win32Exception or InvalidOperationException) { SetStatus("Failed", " · " + e.Message); }
         });
         NetworkAction = new UiCommand(async p => await Guard(() => ProfileActionAsync((string)p!)), () => !IsBusy);
-        Navigate = new UiCommand(async p => { section = (string)p!; Notify(); if (section == "History") await Guard(LoadHistory); if (section == "Profiles") await Guard(RefreshAdapters); }, () => !IsBusy);
+        Navigate = new UiCommand(async p => { palette = false; section = (string)p!; Notify(); if (section == "History") await Guard(LoadHistory); if (section == "Profiles") await Guard(RefreshAdapters); }, () => !IsBusy);
         Theme = new UiCommand(_ => { light = !light; this.setTheme(light); });
         Language = new UiCommand(_ => { polish = !polish; RefreshChoices(); Notify(); });
         Quick = new UiCommand(async p => await Guard(() => Execute((string)p!)), () => !IsBusy);
@@ -53,6 +53,7 @@ internal sealed partial class ShellModel : INotifyPropertyChanged
         Launch = new UiCommand(async p => await Guard(() => LaunchAsync((string)p!)), () => !IsBusy);
         Export = new UiCommand(async _ => await Guard(ExportAsync), () => !IsBusy && result != null);
         OpenResult = new UiCommand(_ => { result = SelectedHistory!.Result; section = "Home"; SetStatus("Ready"); }, () => !IsBusy && SelectedHistory != null);
+        InitializeServiceSearch();
         RefreshChoices();
     }
 
@@ -75,6 +76,8 @@ internal sealed partial class ShellModel : INotifyPropertyChanged
     public ICommand Launch { get; }
     public ICommand Export { get; }
     public ICommand OpenResult { get; }
+    public string Section => section;
+    public Visibility OutputVisible => result == null ? Visibility.Collapsed : Visibility.Visible;
     public string Heading => this[section];
     public string Status => this[statusKey] + extra;
     public bool IsBusy { get; private set; }
@@ -149,6 +152,21 @@ internal sealed partial class ShellModel : INotifyPropertyChanged
         { SetStatus("Storage", " · " + e.Message); return; }
         SetStatus("Code", $" {result.ExitCode}");
     }
+    private async Task Journal(string id, Func<Task<(int Code,string Detail)>> work, string context = "")
+    {
+        var start = DateTimeOffset.UtcNow;
+        RunResult Entry(int code, string detail, string error) =>
+            new(id, start, DateTimeOffset.UtcNow - start, code, detail, error);
+        RunResult entry;
+        try { var outcome = await work(); entry = Entry(outcome.Code, outcome.Detail, ""); }
+        catch (Exception ex)
+        {
+            await store.SaveAsync(Entry(-1, context, ex.Message));
+            throw;
+        }
+        await store.SaveAsync(entry);
+    }
+
     private async Task LoadHistory()
     {
         var rows = await Task.Run(store.RecentAsync);
@@ -158,7 +176,7 @@ internal sealed partial class ShellModel : INotifyPropertyChanged
     private async Task ExportAsync()
     {
         if (savePath() is not { } path) { SetStatus("Aborted"); return; }
-        var report = new { schemaVersion = 1, exportedAt = DateTimeOffset.UtcNow, computer = pc, operation = result };
+        var report = new { schemaVersion = 2, exportedAt = DateTimeOffset.UtcNow, exportSessionComputer = pc, operation = result };
         var json = JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true });
         var temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try { await File.WriteAllTextAsync(temp, json); File.Move(temp, path, true); }

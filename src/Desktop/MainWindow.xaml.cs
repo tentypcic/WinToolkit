@@ -26,6 +26,36 @@ public partial class MainWindow : Window
         Closing += (_, e) => { if (model.IsBusy) { model.RequestCancel(); e.Cancel = true; } };
     }
 
+    private void OpenSearch(object sender, RoutedEventArgs e)
+    {
+        if (model.IsBusy) return;
+        model.ShowPalette(true);
+        PaletteRows.SelectedIndex = 0;
+        PaletteQuery.Focus();
+    }
+
+    private void CloseSearch(object sender, RoutedEventArgs e) => model.ShowPalette(false);
+
+    private void RunSearchResult(object sender, RoutedEventArgs e)
+    {
+        if (model.PerformAction.CanExecute(null))
+            model.PerformAction.Execute(PaletteRows.SelectedItem ?? PaletteRows.Items.Cast<object>().FirstOrDefault());
+    }
+
+    private void OnWindowKey(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == System.Windows.Input.Key.K && System.Windows.Input.Keyboard.Modifiers == System.Windows.Input.ModifierKeys.Control)
+        { OpenSearch(sender,e); e.Handled = true; }
+        else if (model.PaletteVisible == Visibility.Visible)
+        {
+            if (e.Key == System.Windows.Input.Key.Escape) { CloseSearch(sender,e); e.Handled = true; }
+            if (e.Key == System.Windows.Input.Key.Enter && (PaletteQuery.IsKeyboardFocused || PaletteRows.IsKeyboardFocusWithin))
+            { RunSearchResult(sender,e); e.Handled = true; }
+            if (e.Key == System.Windows.Input.Key.Down && PaletteQuery.IsKeyboardFocused && PaletteRows.Items.Count > 0)
+            { PaletteRows.SelectedIndex = 0; PaletteRows.UpdateLayout(); (PaletteRows.ItemContainerGenerator.ContainerFromIndex(0) as UIElement)?.Focus(); e.Handled = true; }
+        }
+    }
+
     private void SetTheme(bool light)
     {
         string[] colors = light ? ["#F2F5FA", "#FFFFFF", "#162439", "#16548B"] : ["#101720", "#202D40", "#EEF5FF", "#64B6FD"];

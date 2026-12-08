@@ -30,8 +30,11 @@ internal sealed partial class ShellModel
             Notify(nameof(CurrentAddress)); Notify(nameof(Profiles)); Notify(nameof(ChosenProfile));
         }
     }
-    public string CurrentAddress => Adapter == null ? "—" : (Adapter.Config?.Summary ?? this["UnsupportedNet"]) +
-        (Adapter.Config?.Dhcp == true ? " · " + Adapter.Addresses : "");
+    public string CurrentAddress => Adapter is not { } a ? "—" :
+        $"{a.Name} · {a.Config?.Summary ?? this["UnsupportedNet"]}\nIPv4: {Display(a.Addresses)}   ·   {this["Gateway"]}: {Display(a.Gateways)}   ·   DNS: {Display(a.DnsServers)}";
+    private static string Display(string value) => value.Length == 0 ? "—" : value;
+    public string NewDns { get; set; } = "";
+    public bool ManageDns { get; set; }
     public string ProfileName { get; set; } = "";
     public string NewAddress { get; set; } = "";
     public string NewMask { get; set; } = "";
@@ -45,6 +48,9 @@ internal sealed partial class ShellModel
         NewAddress = config.Address;
         NewMask = config.Dhcp ? "255.255.255.0" : config.Mask;
         NewGateway = config.Gateway;
+        ManageDns = config.Dns != null;
+        NewDns = config.Dns ?? "";
+        Notify(nameof(ManageDns)); Notify(nameof(NewDns));
         ProfileName = "";
         foreach (var key in new[]{nameof(UseDhcp), nameof(NewAddress), nameof(NewMask), nameof(NewGateway), nameof(ProfileName)}) Notify(key);
     }
@@ -69,6 +75,7 @@ internal sealed partial class ShellModel
         {
             var name = ProfileName.Trim();
             var config = UseDhcp ? Ipv4Config.Automatic : new Ipv4Config(false, NewAddress.Trim(), NewMask.Trim(), NewGateway.Trim());
+            if (ManageDns) config = config with { Dns = string.Join(",", NewDns.Split(',').Select(s => s.Trim())) };
             if (!config.IsValid() || name.Length is 0 or > 80) { SetStatus("InvalidProfile"); return; }
             var existing = Profiles.FirstOrDefault(x => x.Id != Guid.Empty && string.Equals(x.Name,name,StringComparison.OrdinalIgnoreCase));
             if (existing != null && !confirm(name, this["OverwriteProfile"])) { SetStatus("Aborted"); return; }
@@ -93,13 +100,27 @@ internal sealed partial class ShellModel
         if (pc?.Elevated != true) { SetStatus("NeedsAdmin"); return; }
         var fresh = await Task.Run(() => NetworkConfiguration.Read().SingleOrDefault(x => x.Id == target.Id));
         if (fresh?.Config == null) { SetStatus("UnsupportedNet"); return; }
-        if (fresh.Config == chosen.Config) { SetStatus("AlreadyActive"); return; }
+        if (chosen.Config.Matches(fresh.Config)) { SetStatus("AlreadyActive"); return; }
         var message = $"{fresh.Name} · {chosen.Name}\n\n{fresh.Config.Summary}\n→ {chosen.Config.Summary}\n\n{this["NetDisconnect"]}";
         if (!confirm(message, this["ApplyProfile"])) { SetStatus("Aborted"); return; }
+        if (chosen.Config.Dns != null && fresh.Config.Dns == null) { SetStatus("UnsupportedNet"); return; }
         // Keep the rollback slot even when restoring from that very slot; chosen is immutable.
         profiles.Save(new(Guid.Empty, fresh.Id, this["PreviousNet"], fresh.Config), true);
-        try { await NetworkConfiguration.ApplyAsync(fresh, chosen, true); }
-        finally { await RefreshAdapters(); }
-        SetStatus(Adapter?.Config == chosen.Config ? "Done" : "CheckNet");
+        await Journal("network.profile", async () =>
+        {
+            try { await NetworkConfiguration.ApplyAsync(fresh, chosen, true); }
+            finally { await RefreshAdapters(); }
+            for (int attempt = 0; attempt < 5 && !Verified(); attempt++)
+            {
+                await Task.Delay(700);
+                await RefreshAdapters();
+            }
+            bool Verified() => Adapter is { Config: { } cfg } actual && actual.Id == fresh.Id &&
+                chosen.Config.Matches(cfg) && (!cfg.Dhcp || (actual.Addresses.Length > 0 && !actual.Addresses.StartsWith("169.254.")));
+            var details = $"{fresh.Name} · {chosen.Name}\n{fresh.Config.Summary} → {chosen.Config.Summary}\n{CurrentAddress}";
+            if (!Verified()) { SetStatus("CheckNet"); return (1, details); }
+            SetStatus("Done");
+            return (0, details);
+        }, $"{fresh.Name} · {chosen.Name}\n{fresh.Config.Summary} → {chosen.Config.Summary}");
     }
 }

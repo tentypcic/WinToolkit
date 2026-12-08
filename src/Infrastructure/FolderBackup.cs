@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using System.Security.Cryptography;
 
 namespace WinToolkit.Infrastructure;
 
@@ -22,6 +23,7 @@ public static class FolderBackup
         for (var dir = root; dir != null; dir = dir.Parent) RejectLink(dir);
         if (target.Exists) throw new IOException("Destination already exists.");
         var temp = Path.Combine(parent.FullName, Guid.NewGuid().ToString("N") + ".partial");
+        var hashes = new Dictionary<string, byte[]>(StringComparer.Ordinal);
         int files = 0, skipped = 0;
         var pending = new Stack<DirectoryInfo>();
         pending.Push(root);
@@ -49,10 +51,26 @@ public static class FolderBackup
                         var modified = item.LastWriteTime;
                         if (modified.Year is >= 1980 and <= 2107) entry.LastWriteTime = modified;
                         using var output = entry.Open();
-                        await input.CopyToAsync(output, token).ConfigureAwait(false);
+                        using var sha = SHA256.Create();
+                        using var hashing = new CryptoStream(input, sha, CryptoStreamMode.Read);
+                        await hashing.CopyToAsync(output, token).ConfigureAwait(false);
+                        hashes.Add(name, sha.Hash!);
                         files++;
                     }
                 }
+            }
+            token.ThrowIfCancellationRequested();
+            using (var check = ZipFile.OpenRead(temp))
+            {
+                foreach (var entry in check.Entries.Where(x => x.Name.Length > 0))
+                {
+                    token.ThrowIfCancellationRequested();
+                    using var data = entry.Open();
+                    var actual = await SHA256.HashDataAsync(data, token).ConfigureAwait(false);
+                    if (!hashes.Remove(entry.FullName, out var expected) || !actual.SequenceEqual(expected))
+                        throw new InvalidDataException(entry.FullName);
+                }
+                if (hashes.Count != 0) throw new InvalidDataException("Archive is incomplete.");
             }
             token.ThrowIfCancellationRequested();
             File.Move(temp, target.FullName);

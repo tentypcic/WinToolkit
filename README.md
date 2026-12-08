@@ -2,32 +2,37 @@
 
 WinToolkit is a portable, offline Windows service toolkit. Use it on a field laptop to check the Ethernet configuration before connecting to a PLC, find a USB–RS485 adapter in Device Manager, or save a diagnostic report before changing settings.
 
-**Version 0.4.2 · Windows 10 and 11 (x64) · English and Polish**  
+**Version 0.5.0 · Windows 10 and 11 (x64) · English and Polish**  
 **Author:** tentypcic · [GitHub repository](https://github.com/tentypcic/WinToolkit)
 
 ![WinToolkit 0.2.2 dashboard in Polish, showing the Windows build, CPU, RAM, free disk space and diagnostic actions in dark mode](docs/images/dashboard.webp)
 
 ## Quick start
 
-1. Extract `WinToolkit-0.4.2-win-x64.zip` to a local drive or service USB stick.
+1. Extract `WinToolkit-0.5.0-win-x64.zip` to a local drive or service USB stick.
 2. Run `WinToolkit.exe` as a standard user. The portable build includes the .NET runtime.
-3. For the English interface, click **English** in the upper-right corner. On the dashboard, choose **Inspect network** and locate the Ethernet adapter's IPv4 address and subnet mask.
+3. For the English interface, click **English** in the upper-right corner. On the dashboard, choose **IP configuration** and locate the Ethernet adapter's IPv4 address and subnet mask.
 4. Choose **Export report** to keep a record of the configuration before making changes.
 
-Version 0.4.2 is unsigned. When opened from a download, Windows SmartScreen may show **Unknown publisher**.
+Version 0.5.0 is unsigned. When opened from a download, Windows SmartScreen may show **Unknown publisher**.
 
 ## Feature guide
 
 | Tab | Use it to |
 |---|---|
 | [Dashboard](#dashboard) | Identify the computer, inspect the network or system, and export the result. |
-| [Command library](#command-library) | Search and run 13 built-in operations with an argument preview. |
+| [Command library](#command-library) | Search and run 19 built-in operations with an argument preview. |
 | [Windows shortcuts](#windows-shortcuts) | Open 11 Windows tools and access two restart options. |
 | [Windows maintenance](#windows-maintenance) | Clean up storage, configure Windows, manage a shutdown timer, inspect accounts and make backups. |
 | [Network profiles](#network-profiles) | Save and switch named IPv4 configurations per adapter. |
-| [Operation history](#operation-history) | Reopen completed command results from previous sessions. |
+| [USB and COM ports](#usb-and-com-ports) | Capture connected devices and compare after connecting a service adapter. |
+| [Operation history](#operation-history) | Review command output, profile applications, verified backups and shutdown timer operations. |
 
 The header shows the application version, author and GitHub link. **Switch theme** toggles the light and dark themes. The language button switches between Polish and English for the current session. Output from Windows tools uses the operating system's language.
+
+### Find actions and favorites
+
+Press **Ctrl+K** or choose **Find actions**. Search across commands, Windows shortcuts, maintenance actions and tabs. Try **IP**, **RS485** or **extensions**. Use **Down** and **Enter** to select a result, or **Esc** to close. Select a result and choose **Toggle favorite** to add it to or remove it from the dashboard. Favorites persist for the current Windows user. Actions keep their normal confirmation and privilege checks.
 
 ### Dashboard
 
@@ -35,9 +40,9 @@ Four cards show the Windows build and architecture, processor model, physical RA
 
 | Action | Result |
 |---|---|
-| Inspect network | Runs IP configuration for all adapters. Use the Ethernet adapter's IPv4 address and subnet mask when troubleshooting a PLC connection. |
-| Inspect system | Collects a system inventory and displays the output and exit code. |
-| Export report | Saves a JSON file with the selected command result and current computer details. Available after running a command or reopening a result from history. |
+| IP configuration | Runs IP configuration for all adapters. Use the Ethernet adapter's IPv4 address and subnet mask when troubleshooting a PLC connection. |
+| System information | Collects a system inventory and displays the output and exit code. |
+| Export report | Saves a JSON file with the selected result and separately labelled computer details from the export session. Available after running a command or reopening a result from history. |
 | Cancel | Stops the running command. Any change already applied can remain in effect. |
 
 ### Command library
@@ -58,6 +63,12 @@ Search by title or command text, select an entry and review its purpose, executa
 | Local account password status | `Get-LocalUser` | Account name, enabled state, password requirement and last password change. The report contains account metadata only. |
 | User groups | `whoami /groups` | Groups present in the current user's access token. |
 | Firewall profiles | `netsh advfirewall show allprofiles` | Windows Firewall settings for each profile. |
+| Active power plan | `powercfg /getactivescheme` | Name and ID of the current plan. |
+| Available sleep states | `powercfg /a` | Sleep modes supported by the machine. |
+| Last wake source | `powercfg /lastwake` | Most recently reported wake source. |
+| OEM driver packages | `pnputil /enum-drivers` | Third-party packages in the driver store. |
+| Volumes and mount points | `mountvol` | Volume IDs and mount paths. |
+| Time zone | `tzutil /g` | Local time zone ID for correlating logs. |
 | Flush DNS cache | `ipconfig /flushdns` | Clears cached DNS records. This operation requires administrator privileges and explicit confirmation. |
 
 ### Windows shortcuts
@@ -101,18 +112,22 @@ Each shortcut opens the corresponding Windows tool. Use that tool's own controls
 | Password and sign-in options | Opens Windows settings for your own sign-in methods. To remove a local account password where policy permits, use **Password → Change**, enter the current password and leave the new password blank. |
 | Show Windows OEM key | After confirmation, reads the firmware key and displays it in a separate dialog. A digitally activated installation can have no firmware key. |
 | Back up OEM key | After confirmation, saves the full key to a new plain-text file at the chosen location. Keep this file private. Key values are excluded from WinToolkit history and JSON reports. |
-| Back up folder to ZIP | Choose a source folder, a new archive outside that folder, then confirm. The ZIP includes files, subfolders and empty folders. Links and junctions are skipped and counted. To restore, extract the ZIP to the desired location. |
+| Back up folder to ZIP | Choose a source folder, a new archive outside that folder, then confirm. WinToolkit reads back every archived file and compares SHA-256 with the bytes read from the source before publishing the ZIP. History records the destination, file count, skipped links and verification outcome. The ZIP includes files, subfolders and empty folders. Links and junctions are skipped and counted. To restore, extract the ZIP to the desired location. |
 | Cancel | Stops an active folder backup. WinToolkit publishes the final archive only after the backup completes. |
 
 ### Network profiles
 
 Select your Ethernet or Wi-Fi adapter. The editor starts with its addressing mode. Save the current configuration under a name such as **Office**, or enter a static IPv4 address, subnet mask and optional gateway for a PLC workstation. Select DHCP to save an automatic profile. Profiles persist per Windows user and adapter ID under `%LOCALAPPDATA%\WinToolkit\Networks`.
 
-Select a saved profile and choose **Apply profile**. Applying requires an elevated WinToolkit session and confirmation of the adapter and the before/after addressing. The previous configuration is saved before the change and can be selected to switch back. Changes may disconnect active sessions. DNS settings and IPv6 are outside the profile scope. Switching is limited to simple IPv4 configurations with at most one address and gateway. Use **Refresh adapters** to check the assigned address, particularly after enabling DHCP.
+Select a saved profile and choose **Apply profile**. Applying requires an elevated WinToolkit session and confirmation of the adapter and the before/after addressing. The previous configuration is saved before the change and can be selected to switch back. Changes may disconnect active sessions. Enable **Configure IPv4 DNS** to store an ordered, comma-separated IPv4 DNS list. A blank list selects automatic DNS. Clear the checkbox to preserve DNS, which is also the behavior of older profiles. The app reads back the configuration and displays observed addresses, gateway and DNS. A DHCP lease may still be pending. IPv6 remains managed by Windows. Switching is limited to simple IPv4 configurations with at most one address and gateway. Use **Refresh adapters** to check the assigned address, particularly after enabling DHCP.
+
+### USB and COM ports
+
+Choose **Capture devices**, plug in or unplug the adapter, then **Compare**. The baseline stays in memory for the session until you capture again. WinToolkit compares present USB devices and devices in the Ports class by PnP instance ID and shows additions and removals. Each row includes the Windows name, instance ID, and available COM number, manufacturer and driver version. A composite device can produce several rows.
 
 ### Operation history
 
-Open the tab to load up to 50 recent saved command results. Each entry shows its time, operation ID and exit code. Select an entry and choose **Open result** to review its original output on the dashboard. You can export that result without rerunning the command.
+Open the tab to load up to 50 recent saved results, including profile applications, shutdown timer changes and folder backups. Each entry shows its time, operation ID and exit code. Select an entry and choose **Open result** to review its original output on the dashboard. You can export that result without rerunning the command.
 
 History files stay on the serviced computer under `%LOCALAPPDATA%\WinToolkit\History`. Older files remain on disk until removed manually. The history covers completed command-library operations, including their dashboard and maintenance shortcuts. Opening a native settings panel, scheduling a shutdown and creating a backup are outside this command history.
 

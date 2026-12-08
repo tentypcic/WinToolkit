@@ -17,7 +17,13 @@ $box.ItemsSource = @([IO.FileInfo]::new('Ethernet'), [IO.FileInfo]::new('Etherne
 $box.SelectedIndex = 0
 $window = New-Object Windows.Window
 $window.SizeToContent = 'WidthAndHeight'
-$window.Content = $box
+$panel = New-Object Windows.Controls.StackPanel
+$list = New-Object Windows.Controls.ListBox
+$list.ItemsSource = @('Profiles','History')
+$list.SelectedIndex = 0
+$panel.Children.Add($box) | Out-Null
+$panel.Children.Add($list) | Out-Null
+$window.Content = $panel
 function Refresh-Layout {
     $window.UpdateLayout()
     $window.Dispatcher.Invoke([Action]{}, [Windows.Threading.DispatcherPriority]::ApplicationIdle)
@@ -45,10 +51,17 @@ try {
         $fg = [Windows.Media.ColorConverter]::ConvertFromString($pair[1])
         $app.Resources['Card'] = [Windows.Media.SolidColorBrush]::new($bg)
         $app.Resources['Ink'] = [Windows.Media.SolidColorBrush]::new($fg)
+        $ground = if ($pair[0] -eq '#FFFFFF') { '#F2F5FA' } else { '#101720' }
+        $app.Resources['Ground'] = [Windows.Media.SolidColorBrush]::new([Windows.Media.ColorConverter]::ConvertFromString($ground))
         Refresh-Layout
+        $selected = $list.ItemContainerGenerator.ContainerFromIndex(0)
+        Assert-Palette $selected 'Row' 'Profiles' $app.Resources['Ground'].Color $fg
+        $other = $list.ItemContainerGenerator.ContainerFromIndex(1)
+        if ((Find-Text $other 'History').Foreground.Color -ne $fg -or $list.Background.Color -ne $bg) { throw 'Unselected list row contrast' }
         Assert-Palette $box 'Field' 'Ethernet' $bg $fg
         $box.IsDropDownOpen = $true
         Refresh-Layout
+        Assert-Palette ($box.ItemContainerGenerator.ContainerFromIndex(0)) 'Row' 'Ethernet' $app.Resources['Ground'].Color $fg
         $row = $box.ItemContainerGenerator.ContainerFromIndex(1)
         Assert-Palette $row 'Row' 'Ethernet 2' $bg $fg
         $box.IsDropDownOpen = $false
