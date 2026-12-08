@@ -15,7 +15,7 @@ internal sealed partial class ShellModel
     public ICommand ServiceAction { get; }
     public string DelayMinutes { get; set; } = "30";
     public Visibility ServiceVisible => Visible("Maintenance");
-    public IEnumerable<ShortcutRow> SettingsRows => Shortcuts.Items.Where(x => x.Settings && x.Id != "signin")
+    public IEnumerable<ShortcutRow> SettingsRows => Shortcuts.Items.Where(x => x.Settings && x.Id is not ("signin" or "folder-view"))
         .Select(x => new ShortcutRow(x.Id, x.Name.In(polish)));
 
     private async Task PerformMaintenanceAsync(string id)

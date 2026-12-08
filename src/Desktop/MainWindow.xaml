@@ -58,6 +58,9 @@
        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
        <ItemsControl.ItemTemplate><DataTemplate><Button Content="{Binding Title}" Command="{Binding DataContext.Launch,RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding Id}"/></DataTemplate></ItemsControl.ItemTemplate>
       </ItemsControl>
+      <TextBlock Text="{Binding [ExplorerSection]}" FontSize="18" Margin="0,14,0,6"/>
+      <Button HorizontalAlignment="Left" Content="{Binding [FolderView]}" Command="{Binding Launch}" CommandParameter="folder-view"/>
+      <TextBlock Text="{Binding [FolderViewHint]}" Margin="0,4"/>
       <TextBlock Text="{Binding [Timer]}" FontSize="18" Margin="0,14,0,6"/>
       <WrapPanel><TextBlock Text="{Binding [Minutes]}" VerticalAlignment="Center"/><TextBox Text="{Binding DelayMinutes,UpdateSourceTrigger=PropertyChanged}" Width="65" Padding="4" Margin="8,2"/>
        <Button Content="{Binding [Timer]}" Command="{Binding ServiceAction}" CommandParameter="timer"/><Button Content="{Binding [AbortTimer]}" Command="{Binding ServiceAction}" CommandParameter="abort"/></WrapPanel>

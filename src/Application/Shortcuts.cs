@@ -11,6 +11,7 @@ public static class Shortcuts
         new(file, new(pl, en), "mmc.exe", [file + ".msc"]);
 
     public static IReadOnlyList<Shortcut> Items { get; } = [
+        new("folder-view", new("Opcje folderów – Widok", "Folder Options – View"), "rundll32.exe", ["shell32.dll,Options_RunDLL", "7"], Settings: true),
         new("clean", new("Oczyszczanie dysku", "Disk Cleanup"), "cleanmgr.exe", [], Settings: true),
         new("update", new("Windows Update", "Windows Update"), "ms-settings:windowsupdate", [], Settings: true),
         new("power", new("Opcje zasilania", "Power options"), "control.exe", ["powercfg.cpl"], Settings: true),

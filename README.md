@@ -2,19 +2,19 @@
 
 WinToolkit is a portable, offline Windows service toolkit. Use it on a field laptop to check the Ethernet configuration before connecting to a PLC, find a USB–RS485 adapter in Device Manager, or save a diagnostic report before changing settings.
 
-**Version 0.4.1 · Windows 10 and 11 (x64) · English and Polish**  
+**Version 0.4.2 · Windows 10 and 11 (x64) · English and Polish**  
 **Author:** tentypcic · [GitHub repository](https://github.com/tentypcic/WinToolkit)
 
 ![WinToolkit 0.2.2 dashboard in Polish, showing the Windows build, CPU, RAM, free disk space and diagnostic actions in dark mode](docs/images/dashboard.webp)
 
 ## Quick start
 
-1. Extract `WinToolkit-0.4.1-win-x64.zip` to a local drive or service USB stick.
+1. Extract `WinToolkit-0.4.2-win-x64.zip` to a local drive or service USB stick.
 2. Run `WinToolkit.exe` as a standard user. The portable build includes the .NET runtime.
 3. For the English interface, click **English** in the upper-right corner. On the dashboard, choose **Inspect network** and locate the Ethernet adapter's IPv4 address and subnet mask.
 4. Choose **Export report** to keep a record of the configuration before making changes.
 
-Version 0.4.1 is unsigned. When opened from a download, Windows SmartScreen may show **Unknown publisher**.
+Version 0.4.2 is unsigned. When opened from a download, Windows SmartScreen may show **Unknown publisher**.
 
 ## Feature guide
 
@@ -87,6 +87,7 @@ Each shortcut opens the corresponding Windows tool. Use that tool's own controls
 
 | Control | What happens when you use it |
 |---|---|
+| Folder Options – View | Opens the native File Explorer View tab. Show hidden files, folders and drives, or clear **Hide extensions for known file types** to see names such as `recipe.csv.txt`. Confirm with **Apply**. |
 | Disk Cleanup | Opens the Windows cleanup utility. Choose the files to remove and confirm in Windows. |
 | Windows Update | Opens the update page to check for, download or install updates. Downloading requires access to the configured update source. |
 | Power options | Opens the classic power-plan settings. |
