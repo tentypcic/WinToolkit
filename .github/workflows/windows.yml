@@ -72,9 +72,9 @@ jobs:
               }
             }
             if (!$dialog) { throw "Folder Options did not open" }
-            $viewCondition = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty, 'View')
-            $viewTab = $dialog.FindFirst([Windows.Automation.TreeScope]::Descendants, $viewCondition)
-            if (!$viewTab.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) { throw "Expected the View tab" }
+            $viewCondition = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty, 'Apply to Folders')
+            $viewControl = $dialog.FindFirst([Windows.Automation.TreeScope]::Descendants, $viewCondition)
+            if (!$viewControl -or $viewControl.Current.IsOffscreen) { throw "Expected the View page of Folder Options" }
             $dialog.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close()
             $profiles = Find-Button 'Profile sieciowe'
             $profiles.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
