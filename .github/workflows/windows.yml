@@ -24,7 +24,10 @@ jobs:
             for ($i = 0; $i -lt 60; $i++) {
               Start-Sleep -Seconds 1
               $app.Refresh()
-              if ($app.HasExited) { throw "Early exit ($($app.ExitCode))" }
+              if ($app.HasExited) {
+                Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='.NET Runtime'} -MaxEvents 1 -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Message
+                throw "Early exit ($($app.ExitCode))"
+              }
               if ($app.MainWindowHandle -ne 0) { $ready = $true; break }
             }
             if (!$ready) { throw "Window did not open" }
