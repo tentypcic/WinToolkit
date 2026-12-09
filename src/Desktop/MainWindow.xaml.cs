@@ -27,7 +27,8 @@ public partial class MainWindow : Window
             {
                 Title = model[benchmarks ? "SaveBenchmarks" : "SaveComputerReport"],
                 Filter = benchmarks ? "JSON (*.json)|*.json" : "HTML (*.html)|*.html|JSON (*.json)|*.json",
-                FileName = $"WinToolkit-{Environment.MachineName}-{DateTime.Now:yyyyMMdd-HHmmss}" + (benchmarks ? "-performance.json" : ".html")
+                DefaultExt = benchmarks ? ".json" : ".html",
+                FileName = $"WinToolkit-{Environment.MachineName}-{DateTime.Now:yyyyMMdd-HHmmss}" + (benchmarks ? "-performance" : "")
             };
             return dialog.ShowDialog(this) == true ? dialog.FileName : null;
         });

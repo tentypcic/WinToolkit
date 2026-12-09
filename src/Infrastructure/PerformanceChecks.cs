@@ -97,6 +97,6 @@ public static class PerformanceChecks
         double elapsed = watch.Elapsed.TotalSeconds;
         token.ThrowIfCancellationRequested();
         if (!source.AsSpan().SequenceEqual(target)) throw new InvalidDataException("Memory copy verification failed.");
-        return new("Buffer.BlockCopy / 32 MiB",started,elapsed,bytes,1,32,true);
+        return new("Memory copy / 32 MiB",started,elapsed,bytes,1,32,true);
     }
 }

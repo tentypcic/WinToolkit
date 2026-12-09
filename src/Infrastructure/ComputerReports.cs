@@ -53,7 +53,7 @@ public static class ComputerReports
         var html = new StringBuilder($$"""
             <!doctype html><html lang="{{(polish ? "pl" : "en")}}"><meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1"><title>{{title}} — {{E(report.Computer)}}</title>
-            <style>body{font:15px system-ui,sans-serif;color:#162439;background:#f2f5fa;margin:24px auto;padding:0 20px;max-width:1280px}h1{font-size:28px}section{background:white;border:1px solid #d5deeb;border-radius:8px;padding:18px;margin:18px 0}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px;border-bottom:1px solid #d5deeb;overflow-wrap:anywhere;vertical-align:top}th{background:#edf2f8}.error{color:#8e3017}@media print{body{background:white;margin:0;padding:0;max-width:none}section{break-inside:auto}thead{display:table-header-group}}</style>
+            <style>body{font:15px system-ui,sans-serif;color:#162439;background:#f2f5fa;margin:24px auto;padding:0 20px;max-width:1280px}h1{font-size:28px}section{background:white;border:1px solid #d5deeb;border-radius:8px;padding:18px;margin:18px 0}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px;border-bottom:1px solid #d5deeb;overflow-wrap:anywhere;vertical-align:top}th{background:#edf2f8}.error{color:#8e3017}@media print{body{background:white;margin:0;padding:0;max-width:none}section{break-inside:auto}thead{display:table-header-group} }</style>
             <h1>{{title}} — {{E(report.Computer)}}</h1><p>WinToolkit {{E(report.ToolkitVersion)}} · {{E(report.WindowsUser)}}</p>
             <p>{{report.Started:O}} → {{report.Completed:O}}</p>
             """);
