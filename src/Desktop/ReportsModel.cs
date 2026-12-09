@@ -50,7 +50,7 @@ internal sealed partial class ShellModel
             {
                 var scope = new ReportScope(IncludeHardware,IncludeDrivers,IncludePrograms);
                 // Replace the previous snapshot only after the complete collection succeeds.
-                computerReport = await Task.Run(() => ComputerReports.CollectAsync(scope,ProductTitle,cancel.Token));
+                computerReport = await Task.Run(() => ComputerReports.CollectAsync(scope,typeof(ShellModel).Assembly.GetName().Version!.ToString(3),cancel.Token));
                 SetStatus(computerReport.Sections.Any(s => s.Error != null) ? "PartialReport" : "Done");
             }
             finally { active = null; Notify(); }
