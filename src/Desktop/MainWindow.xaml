@@ -18,6 +18,8 @@
    <Button Content="{Binding [Maintenance]}" Command="{Binding Navigate}" CommandParameter="Maintenance"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding Section}" Value="Maintenance"><Setter Property="FontWeight" Value="Bold"/><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter Property="BorderThickness" Value="3,0,0,0"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
    <Button Content="{Binding [Profiles]}" Command="{Binding Navigate}" CommandParameter="Profiles"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding Section}" Value="Profiles"><Setter Property="FontWeight" Value="Bold"/><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter Property="BorderThickness" Value="3,0,0,0"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
    <Button Content="{Binding [Usb]}" Command="{Binding Navigate}" CommandParameter="Usb"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding Section}" Value="Usb"><Setter Property="FontWeight" Value="Bold"/><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter Property="BorderThickness" Value="3,0,0,0"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
+   <Button Content="{Binding [Reports]}" Command="{Binding Navigate}" CommandParameter="Reports"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding Section}" Value="Reports"><Setter Property="FontWeight" Value="Bold"/><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter Property="BorderThickness" Value="3,0,0,0"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
+   <Button Content="{Binding [Performance]}" Command="{Binding Navigate}" CommandParameter="Performance"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding Section}" Value="Performance"><Setter Property="FontWeight" Value="Bold"/><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter Property="BorderThickness" Value="3,0,0,0"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
    <Button Content="{Binding [History]}" Command="{Binding Navigate}" CommandParameter="History"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding Section}" Value="History"><Setter Property="FontWeight" Value="Bold"/><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter Property="BorderThickness" Value="3,0,0,0"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
   </StackPanel>
   <DockPanel>
@@ -108,6 +110,22 @@
      <TextBlock DockPanel.Dock="Top" Text="{Binding UsbBaselineTime}" Margin="0,8"/>
      <TextBox Text="{Binding UsbReport,Mode=OneWay}" Padding="10" VerticalScrollBarVisibility="Auto" IsReadOnly="True"/>
     </DockPanel>
+    <DockPanel Visibility="{Binding ReportsVisible}">
+     <TextBlock DockPanel.Dock="Top" Text="{Binding [ReportHelp]}" Margin="0,0,0,12"/>
+     <StackPanel DockPanel.Dock="Top" IsEnabled="{Binding CanEditReport}">
+      <TextBlock Text="{Binding [ReportScope]}" FontWeight="SemiBold"/>
+      <WrapPanel Margin="0,8"><CheckBox Foreground="{DynamicResource Ink}" Content="{Binding [Hardware]}" IsChecked="{Binding IncludeHardware}" Margin="0,0,18,0"/><CheckBox Foreground="{DynamicResource Ink}" Content="{Binding [Drivers]}" IsChecked="{Binding IncludeDrivers}" Margin="0,0,18,0"/><CheckBox Foreground="{DynamicResource Ink}" Content="{Binding [Programs]}" IsChecked="{Binding IncludePrograms}"/></WrapPanel>
+     </StackPanel>
+     <WrapPanel DockPanel.Dock="Top"><Button Content="{Binding [CollectReport]}" Command="{Binding CollectReport}"/><Button Content="{Binding [SaveComputerReport]}" Command="{Binding SaveComputerReport}"/><Button Content="{Binding [Cancel]}" Command="{Binding Cancel}"/></WrapPanel>
+     <TextBox Text="{Binding ReportPreview,Mode=OneWay}" IsReadOnly="True" Padding="12" Margin="0,10,0,0" VerticalScrollBarVisibility="Auto"/>
+    </DockPanel>
+    <ScrollViewer Visibility="{Binding PerformanceVisible}" VerticalScrollBarVisibility="Auto"><StackPanel>
+     <TextBlock Text="{Binding [PerformanceHelp]}" Margin="0,0,0,12"/>
+     <UniformGrid Columns="2"><Border Style="{StaticResource Tile}"><StackPanel><TextBlock Text="CPU"/><TextBlock Text="{Binding CpuLive}" FontSize="22" FontWeight="SemiBold"/><ProgressBar Value="{Binding CpuValue}" Maximum="100" Height="6" Margin="0,8,0,0"/></StackPanel></Border><Border Style="{StaticResource Tile}"><StackPanel><TextBlock Text="RAM"/><TextBlock Text="{Binding RamLive}" FontSize="19" FontWeight="SemiBold"/><ProgressBar Value="{Binding RamValue}" Maximum="100" Height="6" Margin="0,8,0,0"/></StackPanel></Border></UniformGrid>
+     <TextBlock Text="{Binding MonitorDetail}" Margin="0,4,0,12"/>
+     <WrapPanel><Button Content="{Binding [CpuTest]}" Command="{Binding Benchmark}" CommandParameter="cpu"/><Button Content="{Binding [MemoryTest]}" Command="{Binding Benchmark}" CommandParameter="memory"/><Button Content="{Binding [Cancel]}" Command="{Binding Cancel}"/><Button Content="{Binding [SaveBenchmarks]}" Command="{Binding SaveBenchmarks}"/></WrapPanel>
+     <TextBox Text="{Binding BenchmarkOutput,Mode=OneWay}" IsReadOnly="True" Padding="12" Margin="0,10,0,0" MinHeight="160" MaxHeight="330" VerticalScrollBarVisibility="Auto"/>
+    </StackPanel></ScrollViewer>
     <DockPanel Visibility="{Binding HistoryVisible}">
      <Button DockPanel.Dock="Bottom" Content="{Binding [Open]}" Command="{Binding OpenResult}"/>
      <ListBox ItemsSource="{Binding HistoryRows}" DisplayMemberPath="Summary" SelectedItem="{Binding SelectedHistory}"/>

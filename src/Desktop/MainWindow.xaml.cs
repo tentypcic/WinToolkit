@@ -21,6 +21,20 @@ public partial class MainWindow : Window
                 title => { var d = new SaveFileDialog { Title = title, Filter = "ZIP (*.zip)|*.zip", FileName = $"WinToolkit-{DateTime.Now:yyyyMMdd-HHmmss}.zip" }; return d.ShowDialog(this) == true ? d.FileName : null; },
                 (body, title) => MessageBox.Show(this, body, title, MessageBoxButton.OK, MessageBoxImage.Information),
                 title => { var d = new SaveFileDialog { Title = title, Filter = "Text (*.txt)|*.txt", FileName = "Windows-OEM.txt" }; return d.ShowDialog(this) == true ? d.FileName : null; }));
+        model.ConfigureReports(benchmarks =>
+        {
+            var dialog = new SaveFileDialog
+            {
+                Title = model[benchmarks ? "SaveBenchmarks" : "SaveComputerReport"],
+                Filter = benchmarks ? "JSON (*.json)|*.json" : "HTML (*.html)|*.html|JSON (*.json)|*.json",
+                FileName = $"WinToolkit-{Environment.MachineName}-{DateTime.Now:yyyyMMdd-HHmmss}" + (benchmarks ? "-performance.json" : ".html")
+            };
+            return dialog.ShowDialog(this) == true ? dialog.FileName : null;
+        });
+        var monitor = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        monitor.Tick += (_, _) => model.SamplePerformance();
+        Loaded += (_, _) => monitor.Start();
+        Closed += (_, _) => monitor.Stop();
         DataContext = model;
         Loaded += async (_, _) => await model.InitializeAsync();
         Closing += (_, e) => { if (model.IsBusy) { model.RequestCancel(); e.Cancel = true; } };

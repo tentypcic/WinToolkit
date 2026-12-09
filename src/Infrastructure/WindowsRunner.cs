@@ -6,7 +6,7 @@ using WinToolkit.Domain;
 
 namespace WinToolkit.Infrastructure;
 
-public sealed class WindowsRunner : IRunner
+public sealed class WindowsRunner(int outputLimit = 128 * 1024, bool utf8 = false) : IRunner
 {
     [DllImport("kernel32")]
     private static extern uint GetOEMCP();
@@ -14,7 +14,7 @@ public sealed class WindowsRunner : IRunner
     public async Task<RunResult> RunAsync(Operation operation, CancellationToken token)
     {
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-        var encoding = Encoding.GetEncoding((int)GetOEMCP());
+        var encoding = utf8 ? Encoding.UTF8 : Encoding.GetEncoding((int)GetOEMCP());
         var start = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, operation.Executable))
         {
             WorkingDirectory = Environment.SystemDirectory,
@@ -46,9 +46,9 @@ public sealed class WindowsRunner : IRunner
             await output.ConfigureAwait(false), await error.ConfigureAwait(false));
     }
 
-    private static async Task<string> ReadAsync(StreamReader stream)
+    private async Task<string> ReadAsync(StreamReader stream)
     {
-        const int cap = 128 * 1024;
+        int cap = outputLimit;
         var text = new StringBuilder();
         var buffer = new char[4096];
         int count;

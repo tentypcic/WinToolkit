@@ -2,19 +2,19 @@
 
 WinToolkit is a portable, offline Windows service toolkit. Use it on a field laptop to check the Ethernet configuration before connecting to a PLC, find a USB–RS485 adapter in Device Manager, or save a diagnostic report before changing settings.
 
-**Version 0.5.0 · Windows 10 and 11 (x64) · English and Polish**  
+**Version 0.6.0 · Windows 10 and 11 (x64) · English and Polish**  
 **Author:** tentypcic · [GitHub repository](https://github.com/tentypcic/WinToolkit)
 
 ![WinToolkit 0.2.2 dashboard in Polish, showing the Windows build, CPU, RAM, free disk space and diagnostic actions in dark mode](docs/images/dashboard.webp)
 
 ## Quick start
 
-1. Extract `WinToolkit-0.5.0-win-x64.zip` to a local drive or service USB stick.
+1. Extract `WinToolkit-0.6.0-win-x64.zip` to a local drive or service USB stick.
 2. Run `WinToolkit.exe` as a standard user. The portable build includes the .NET runtime.
 3. For the English interface, click **English** in the upper-right corner. On the dashboard, choose **IP configuration** and locate the Ethernet adapter's IPv4 address and subnet mask.
 4. Choose **Export report** to keep a record of the configuration before making changes.
 
-Version 0.5.0 is unsigned. When opened from a download, Windows SmartScreen may show **Unknown publisher**.
+Version 0.6.0 is unsigned. When opened from a download, Windows SmartScreen may show **Unknown publisher**.
 
 ## Feature guide
 
@@ -26,6 +26,8 @@ Version 0.5.0 is unsigned. When opened from a download, Windows SmartScreen may 
 | [Windows maintenance](#windows-maintenance) | Clean up storage, configure Windows, manage a shutdown timer, inspect accounts and make backups. |
 | [Network profiles](#network-profiles) | Save and switch named IPv4 configurations per adapter. |
 | [USB and COM ports](#usb-and-com-ports) | Capture connected devices and compare after connecting a service adapter. |
+| [Computer report](#computer-report) | Collect hardware, device drivers and installed programs, then save an offline HTML or JSON report. |
+| [Performance](#performance) | View live CPU and RAM usage and run short CPU and memory throughput checks. |
 | [Operation history](#operation-history) | Review command output, profile applications, verified backups and shutdown timer operations. |
 
 The header shows the application version, author and GitHub link. **Switch theme** toggles the light and dark themes. The language button switches between Polish and English for the current session. Output from Windows tools uses the operating system's language.
@@ -125,11 +127,27 @@ Select a saved profile and choose **Apply profile**. Applying requires an elevat
 
 Choose **Capture devices**, plug in or unplug the adapter, then **Compare**. The baseline stays in memory for the session until you capture again. WinToolkit compares present USB devices and devices in the Ports class by PnP instance ID and shows additions and removals. Each row includes the Windows name, instance ID, and available COM number, manufacturer and driver version. A composite device can produce several rows.
 
+### Computer report
+
+Select **Hardware and Windows**, **Device drivers** and/or **Installed programs**, then choose **Collect computer data**. Collection runs in the background and can be cancelled. The preview lists the collected sections, row counts and any source errors. **Save computer report** exports the completed snapshot as a standalone HTML file or structured JSON. You can open HTML offline in a browser and print it to PDF.
+
+Hardware includes the computer manufacturer and model, Windows build and last boot, motherboard, BIOS, processor, RAM modules, graphics adapters, physical disks and network adapters. Driver rows include the device name and ID, provider, version, date, INF name and signing status reported by Windows. Desktop software comes from the machine and current user's 32-bit and 64-bit Uninstall registry views. App packages cover the current account. Portable software may be absent. Registry views remain labelled, so a shared entry may appear in both views.
+
+A source failure is shown beside that section and retained in both export formats. The report includes computer and user names and, for network hardware, MAC addresses. Choose the scope before collecting. Exports contain the snapshot timestamps and WinToolkit version. Collection uses CIM, the Uninstall registry and app package enumeration. The existing dashboard **Export report** continues to export a selected operation result.
+
+### Performance
+
+CPU and physical RAM usage refresh every two seconds while this tab is open. The tab also shows Windows uptime and WinToolkit working-set memory. The first CPU sample is unavailable while the baseline is established. CPU usage is unavailable on machines exposing more than 64 logical processors.
+
+**CPU test** hashes 1 MiB buffers with SHA-256 for about five seconds using up to four workers. **Memory test** repeatedly copies a 32 MiB buffer for about five seconds and verifies the last copy. These actions increase system load. **Cancel** stops an active test without publishing a score. A successful result records the workload, duration, worker count and MiB/s. The last 20 successful tests stay in memory for the session, and each completed test is recorded in operation history. **Save test results** writes JSON with those results, the latest live sample, computer name and application version.
+
+Use the same workload to compare results under similar background load. Buffer copying is influenced by CPU caches and the runtime. These brief checks cover throughput, while sustained stability, disk health and temperatures require diagnostic tools.
+
 ### Operation history
 
 Open the tab to load up to 50 recent saved results, including profile applications, shutdown timer changes and folder backups. Each entry shows its time, operation ID and exit code. Select an entry and choose **Open result** to review its original output on the dashboard. You can export that result without rerunning the command.
 
-History files stay on the serviced computer under `%LOCALAPPDATA%\WinToolkit\History`. Older files remain on disk until removed manually. The history covers completed command-library operations, including their dashboard and maintenance shortcuts. Opening a native settings panel, scheduling a shutdown and creating a backup are outside this command history.
+History files stay on the serviced computer under `%LOCALAPPDATA%\WinToolkit\History`. Older files remain on disk until removed manually. The history covers completed command-library operations, including their dashboard and maintenance shortcuts. Opening a native settings panel does not add an operation-history entry.
 
 
 ## Common service tasks

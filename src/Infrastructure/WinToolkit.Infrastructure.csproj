@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
   <ItemGroup><ProjectReference Include="../Application/WinToolkit.Application.csproj" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="ComputerInventory.ps1" /></ItemGroup>
 </Project>

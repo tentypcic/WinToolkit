@@ -50,6 +50,26 @@ jobs:
             (Find-Button 'Zamknij').GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
             (Find-Button 'USB i porty COM').GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
             if (!(Find-Button 'Zapisz stan urządzeń')) { throw 'USB baseline action is missing' }
+            (Find-Button 'Raport komputera').GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+            if (!(Find-Button 'Zbierz dane komputera')) { throw 'Computer report collection action is missing' }
+            $reportAction = Find-Button 'Zbierz dane komputera'
+            $reportAction.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+            $saved = $false
+            for ($i = 0; $i -lt 240; $i++) {
+              Start-Sleep -Milliseconds 500
+              $saveReport = Find-Button 'Zapisz raport komputera'
+              if ($saveReport -and $saveReport.Current.IsEnabled) { $saved = $true; break }
+            }
+            if (!$saved) { throw 'Computer report did not collect from its normal UI entry point' }
+            (Find-Button 'Wydajność').GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+            (Find-Button 'Test pamięci · 5 s').GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+            $tested = $false
+            for ($i = 0; $i -lt 40; $i++) {
+              Start-Sleep -Milliseconds 500
+              $saveTest = Find-Button 'Zapisz wyniki testów'
+              if ($saveTest -and $saveTest.Current.IsEnabled) { $tested = $true; break }
+            }
+            if (!$tested) { throw 'Memory test did not complete from its normal UI entry point' }
             $shortcuts = Find-Button 'Skróty Windows'
             if (!$shortcuts) { throw "Shortcuts navigation is missing" }
             $shortcuts.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
