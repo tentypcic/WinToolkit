@@ -113,7 +113,7 @@
      <ListBox ItemsSource="{Binding HistoryRows}" DisplayMemberPath="Summary" SelectedItem="{Binding SelectedHistory}"/>
     </DockPanel>
     <Border Visibility="{Binding PaletteVisible}" Background="{DynamicResource Ground}" Padding="12" KeyboardNavigation.TabNavigation="Cycle">
-     <DockPanel><DockPanel DockPanel.Dock="Top"><Button DockPanel.Dock="Right" Content="{Binding [Close]}" Click="CloseSearch"/><TextBox x:Name="PaletteQuery" AutomationProperties.Name="{Binding [Find]}" Text="{Binding Query,UpdateSourceTrigger=PropertyChanged}" Padding="6" Margin="0,2,8,2"/></DockPanel>
+     <DockPanel><DockPanel DockPanel.Dock="Top"><Button DockPanel.Dock="Right" Content="{Binding [Close]}" Click="CloseSearch"/><TextBox x:Name="PaletteQuery" KeyUp="SelectFirstMatch" AutomationProperties.Name="{Binding [Find]}" Text="{Binding Query,UpdateSourceTrigger=PropertyChanged}" Padding="6" Margin="0,2,8,2"/></DockPanel>
       <WrapPanel DockPanel.Dock="Bottom"><Button Content="{Binding [OpenAction]}" Command="{Binding PerformAction}" CommandParameter="{Binding SelectedItem,ElementName=PaletteRows}"/><Button Content="{Binding [Pin]}" Command="{Binding PinAction}" CommandParameter="{Binding SelectedItem,ElementName=PaletteRows}"/></WrapPanel>
       <TextBlock DockPanel.Dock="Top" Visibility="{Binding NoMatches}" Text="{Binding [NoMatches]}" Margin="0,8"/>
       <ListBox x:Name="PaletteRows" ItemsSource="{Binding SearchResults}" DisplayMemberPath="Caption" MouseDoubleClick="RunSearchResult"><ListBox.ItemContainerStyle><Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}"><Setter Property="AutomationProperties.Name" Value="{Binding Caption}"/></Style></ListBox.ItemContainerStyle></ListBox></DockPanel>

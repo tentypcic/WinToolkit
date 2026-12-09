@@ -34,9 +34,18 @@ internal sealed partial class ShellModel
     public ICommand UsbAction { get; private set; } = null!;
     public ICommand PinAction { get; private set; } = null!;
     public SearchAction[] FavoriteActions => Actions().Where(a => favorites.Contains(a.Key)).ToArray();
-    public SearchAction[] SearchResults => Actions().Where(a =>
-        query.Split(' ', StringSplitOptions.RemoveEmptyEntries).All(t =>
-            (a.Title + " " + a.Keywords + " " + a.Category).Contains(t,StringComparison.CurrentCultureIgnoreCase))).ToArray();
+    public SearchAction[] SearchResults
+    {
+        get
+        {
+            var words = query.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            return Actions().Where(action =>
+            {
+                string text = $"{action.Title} {action.Keywords} {action.Category}";
+                return words.All(word => text.Contains(word,StringComparison.CurrentCultureIgnoreCase));
+            }).ToArray();
+        }
+    }
 
     private IEnumerable<SearchAction> Actions()
     {
@@ -96,6 +105,7 @@ internal sealed partial class ShellModel
         UsbAction = new UiCommand(async p => await Guard(async () =>
         {
             bool capture = (string?)p == "capture";
+            if (!capture && baseline == null) return;
             using var cancel = new CancellationTokenSource();
             active = cancel;
             Notify();

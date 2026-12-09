@@ -101,11 +101,12 @@ internal sealed partial class ShellModel
         var fresh = await Task.Run(() => NetworkConfiguration.Read().SingleOrDefault(x => x.Id == target.Id));
         if (fresh?.Config == null) { SetStatus("UnsupportedNet"); return; }
         if (chosen.Config.Matches(fresh.Config)) { SetStatus("AlreadyActive"); return; }
+        if (chosen.Config.Dns != null && fresh.Config.Dns == null) { SetStatus("UnsupportedNet"); return; }
         var message = $"{fresh.Name} · {chosen.Name}\n\n{fresh.Config.Summary}\n→ {chosen.Config.Summary}\n\n{this["NetDisconnect"]}";
         if (!confirm(message, this["ApplyProfile"])) { SetStatus("Aborted"); return; }
-        if (chosen.Config.Dns != null && fresh.Config.Dns == null) { SetStatus("UnsupportedNet"); return; }
-        // Keep the rollback slot even when restoring from that very slot; chosen is immutable.
-        profiles.Save(new(Guid.Empty, fresh.Id, this["PreviousNet"], fresh.Config), true);
+        // Preserve the known recovery target if restoring it fails midway.
+        if (chosen.Id != Guid.Empty)
+            profiles.Save(new(Guid.Empty, fresh.Id, this["PreviousNet"], fresh.Config), true);
         await Journal("network.profile", async () =>
         {
             try { await NetworkConfiguration.ApplyAsync(fresh, chosen, true); }
@@ -116,7 +117,8 @@ internal sealed partial class ShellModel
                 await RefreshAdapters();
             }
             bool Verified() => Adapter is { Config: { } cfg } actual && actual.Id == fresh.Id &&
-                chosen.Config.Matches(cfg) && (!cfg.Dhcp || (actual.Addresses.Length > 0 && !actual.Addresses.StartsWith("169.254.")));
+                chosen.Config.Matches(cfg) && (string.IsNullOrEmpty(chosen.Config.Dns) ||
+                actual.DnsServers.Replace(", ", ",") == chosen.Config.Dns) && (!cfg.Dhcp || (actual.Addresses.Length > 0 && !actual.Addresses.StartsWith("169.254.")));
             var details = $"{fresh.Name} · {chosen.Name}\n{fresh.Config.Summary} → {chosen.Config.Summary}\n{CurrentAddress}";
             if (!Verified()) { SetStatus("CheckNet"); return (1, details); }
             SetStatus("Done");

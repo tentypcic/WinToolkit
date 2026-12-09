@@ -138,7 +138,7 @@ History files stay on the serviced computer under `%LOCALAPPDATA%\WinToolkit\His
 |---|---|
 | Change the laptop's IP address for a PLC connection | **Windows shortcuts → Network Connections**. Right-click the Ethernet adapter connected to the PLC, choose **Properties**, then open **Internet Protocol Version 4 (TCP/IPv4)**. |
 | Inspect a drive connected through a USB adapter | **Windows shortcuts → Disk Management**. Identify the drive by capacity, then check its partitions and assigned drive letters. |
-| Find the COM port of a USB–RS485 adapter | **Windows shortcuts → Device Manager → Ports (COM & LPT)**. Look for the adapter and its COM number. |
+| Find the COM port of a USB–RS485 adapter | **USB and COM ports → Capture devices** before plugging in, then **Compare**. |
 | Open the classic Control Panel | **Windows shortcuts → Control Panel**. |
 | Reopen a previous diagnostic result | In **Operation history**, select an entry and choose **Open result**. |
 
@@ -159,5 +159,7 @@ dotnet publish src/Desktop -c Release -r win-x64 --self-contained true -p:Publis
 ```
 
 On Linux, run the portable tests with `dotnet test tests/Tests --filter "Platform!=Windows"`. Windows CI also runs `ipconfig`, launches the published executable and opens the shortcuts view. Production qualification includes hands-on checks on Windows 10, Windows 11 and a physical USB drive.
+
+The [service audit](docs/Service-audit.md) lists findings, hardware acceptance checks and proposed console commands.
 
 The [project specification (Polish)](docs/Projekt.md) describes the architecture, the planned 19 modules and the roadmap for expanding the command library to 300–500 entries.

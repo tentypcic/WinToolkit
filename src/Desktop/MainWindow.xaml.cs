@@ -34,6 +34,12 @@ public partial class MainWindow : Window
         PaletteQuery.Focus();
     }
 
+    private void SelectFirstMatch(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (PaletteQuery.IsKeyboardFocused && PaletteRows.SelectedIndex < 0 && PaletteRows.Items.Count > 0)
+            PaletteRows.SelectedIndex = 0;
+    }
+
     private void CloseSearch(object sender, RoutedEventArgs e) => model.ShowPalette(false);
 
     private void RunSearchResult(object sender, RoutedEventArgs e)
