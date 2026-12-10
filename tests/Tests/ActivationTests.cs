@@ -20,6 +20,7 @@ public sealed class ActivationTests
         Assert.Null(Entry(status: 5).EstimatedKmsExpiry(now));
         Assert.Null(Entry(grace: 0).EstimatedKmsExpiry(now));
         Assert.Null(Entry(grace: null).EstimatedKmsExpiry(now));
+        Assert.Null(Entry(grace: uint.MaxValue).EstimatedKmsExpiry(now));
         Assert.Equal("OEM",Entry("Windows, OEM_DM channel").Channel);
         Assert.Contains("99",Entry(status: 99).Status(true));
     }
@@ -52,12 +53,12 @@ public sealed class ActivationTests
 
     [Fact]
     [Trait("Platform","Windows")]
-    public async Task WindowsLocalActivationReadReturnsWindowsRecordsOrExplicitFailure()
+    public async Task WindowsLocalActivationReadReturnsStructuredSources()
     {
         var result = await ActivationDiagnostics.ReadAsync(default);
         Assert.Equal(2,result.Sources.Length);
         var spp = result.Sources[0];
-        Assert.True(spp.Entries.Length > 0 || !string.IsNullOrEmpty(spp.Error),ActivationDiagnostics.Summary(result,false));
+        Assert.Null(spp.Error);
         Assert.All(result.Sources,s => Assert.NotNull(s.Entries));
         Assert.All(spp.Entries,e => Assert.Contains(e.Family,new[]{"Windows","Office"}));
     }

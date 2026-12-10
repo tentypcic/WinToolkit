@@ -14,8 +14,12 @@ public sealed record ActivationEntry(string Product, string Family, string Provi
     };
     public bool IsKmsClient => Description.Contains("VOLUME_KMSCLIENT",StringComparison.OrdinalIgnoreCase) ||
         Channel.Contains("GVLK",StringComparison.OrdinalIgnoreCase);
-    public DateTimeOffset? EstimatedKmsExpiry(DateTimeOffset captured) =>
-        IsKmsClient && LicenseStatus == 1 && GraceMinutes is > 0 ? captured.AddMinutes(GraceMinutes.Value) : null;
+    public DateTimeOffset? EstimatedKmsExpiry(DateTimeOffset captured)
+    {
+        if (!IsKmsClient || LicenseStatus != 1 || GraceMinutes is not > 0) return null;
+        var remaining = TimeSpan.FromMinutes(GraceMinutes.Value);
+        return remaining <= DateTimeOffset.MaxValue - captured ? captured.Add(remaining) : null;
+    }
     public string Status(bool polish) => LicenseStatus switch
     {
         0 => polish ? "Brak aktywacji" : "Unlicensed",
