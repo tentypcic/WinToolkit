@@ -41,6 +41,12 @@ public partial class MainWindow : Window
             };
             return dialog.ShowDialog(this) == true ? dialog.FileName : null;
         });
+        model.ConfigureUpdates(() => UpdateToken.Password,
+            name =>
+            {
+                var dialog = new SaveFileDialog { Filter = "ZIP (*.zip)|*.zip",FileName = name,DefaultExt = ".zip" };
+                return dialog.ShowDialog(this) == true ? dialog.FileName : null;
+            }, () => System.Windows.Application.Current.Shutdown());
         var monitor = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
         monitor.Tick += (_, _) => model.SamplePerformance();
         Loaded += (_, _) => monitor.Start();

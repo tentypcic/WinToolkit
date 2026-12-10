@@ -82,6 +82,10 @@ jobs:
               if ($saveActivation -and $saveActivation.Current.IsEnabled) { $activationRead = $true; break }
             }
             if (!$activationRead) { throw 'Activation diagnostics did not complete from its normal UI entry point' }
+            (Find-Button 'Aktualizacje programu').GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+            foreach ($title in 'Sprawdź nową wersję','Pobierz ZIP','Zainstaluj i uruchom ponownie') {
+              if (!(Find-Button $title)) { throw "Missing update action: $title" }
+            }
             $shortcuts = Find-Button 'Skróty Windows'
             if (!$shortcuts) { throw "Shortcuts navigation is missing" }
             $shortcuts.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
@@ -128,7 +132,48 @@ jobs:
           } finally {
             if (!$app.HasExited) { $app.Kill() }
           }
+      - name: Apply portable update and preserve previous EXE
+        run: pwsh -File tests/PortableUpdate.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: WinToolkit-win-x64
           path: portable/WinToolkit.exe
+
+  release:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: wintoolkit-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: WinToolkit-win-x64
+          path: portable
+      - name: Publish verified portable release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = ([xml](Get-Content Directory.Build.props -Raw)).Project.PropertyGroup.Version
+          $tag = "v$version"
+          $zip = "WinToolkit-$version-win-x64.zip"
+          Compress-Archive ./portable/WinToolkit.exe $zip
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $zip" | Set-Content "$zip.sha256" -Encoding ascii
+          gh release view $tag --repo $env:GITHUB_REPOSITORY --json tagName 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            Write-Output "Release $tag already exists. Increase Version for a new release."
+            exit 0
+          }
+          "Portable win-x64 release $version. Built and verified on Windows, including the portable replacement check. See README.md for features and update instructions." | Set-Content release-notes.txt -Encoding utf8
+          gh release create $tag $zip "$zip.sha256" --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "WinToolkit $version" --notes-file release-notes.txt --latest
+          if ($LASTEXITCODE -ne 0) { throw 'GitHub release publishing failed' }
+          $release = gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/$tag" | ConvertFrom-Json
+          $asset = $release.assets | Where-Object name -eq $zip
+          if ($asset.digest -ne "sha256:$hash") { throw 'Published asset SHA-256 metadata does not match the package' }

@@ -10,7 +10,7 @@
     </StackPanel>
    </StackPanel>
   </DockPanel>
-  <StackPanel DockPanel.Dock="Left" Width="175" Margin="0,0,12,0">
+  <ScrollViewer DockPanel.Dock="Left" Width="190" Margin="0,0,12,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel>
    <Button Click="OpenSearch" Content="{Binding [Find]}" Margin="0,2,6,14"/>
    <Button Content="{Binding [Home]}" Command="{Binding Navigate}" CommandParameter="Home"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding Section}" Value="Home"><Setter Property="FontWeight" Value="Bold"/><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter Property="BorderThickness" Value="3,0,0,0"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
    <Button Content="{Binding [Library]}" Command="{Binding Navigate}" CommandParameter="Library"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding Section}" Value="Library"><Setter Property="FontWeight" Value="Bold"/><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter Property="BorderThickness" Value="3,0,0,0"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
@@ -21,8 +21,9 @@
    <Button Content="{Binding [Activation]}" Command="{Binding Navigate}" CommandParameter="Activation"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding Section}" Value="Activation"><Setter Property="FontWeight" Value="Bold"/><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter Property="BorderThickness" Value="3,0,0,0"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
    <Button Content="{Binding [Reports]}" Command="{Binding Navigate}" CommandParameter="Reports"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding Section}" Value="Reports"><Setter Property="FontWeight" Value="Bold"/><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter Property="BorderThickness" Value="3,0,0,0"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
    <Button Content="{Binding [Performance]}" Command="{Binding Navigate}" CommandParameter="Performance"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding Section}" Value="Performance"><Setter Property="FontWeight" Value="Bold"/><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter Property="BorderThickness" Value="3,0,0,0"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
+   <Button Content="{Binding [Updates]}" Command="{Binding Navigate}" CommandParameter="Updates"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding Section}" Value="Updates"><Setter Property="FontWeight" Value="Bold"/><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter Property="BorderThickness" Value="3,0,0,0"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
    <Button Content="{Binding [History]}" Command="{Binding Navigate}" CommandParameter="History"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding Section}" Value="History"><Setter Property="FontWeight" Value="Bold"/><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter Property="BorderThickness" Value="3,0,0,0"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
-  </StackPanel>
+  </StackPanel></ScrollViewer>
   <DockPanel>
    <TextBlock DockPanel.Dock="Top" Text="{Binding Heading}" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,10"/>
    <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" Foreground="{DynamicResource Accent}" Margin="0,8,0,0"/>
@@ -110,6 +111,15 @@
      <WrapPanel DockPanel.Dock="Top"><Button Content="{Binding [Capture]}" Command="{Binding UsbAction}" CommandParameter="capture"/><Button Content="{Binding [Compare]}" IsEnabled="{Binding CanCompare}" Command="{Binding UsbAction}" CommandParameter="compare"/><Button Content="{Binding [Cancel]}" Command="{Binding Cancel}"/></WrapPanel>
      <TextBlock DockPanel.Dock="Top" Text="{Binding UsbBaselineTime}" Margin="0,8"/>
      <TextBox Text="{Binding UsbReport,Mode=OneWay}" Padding="10" VerticalScrollBarVisibility="Auto" IsReadOnly="True"/>
+    </DockPanel>
+    <DockPanel Visibility="{Binding UpdatesVisible}">
+     <TextBlock DockPanel.Dock="Top" Text="{Binding ProductTitle}" FontSize="18" Margin="0,0,0,8"/>
+     <TextBlock DockPanel.Dock="Top" Text="{Binding [UpdateHelp]}" Margin="0,0,0,12"/>
+     <TextBlock DockPanel.Dock="Top" Text="{Binding [UpdateToken]}"/>
+     <PasswordBox x:Name="UpdateToken" DockPanel.Dock="Top" Padding="6" Margin="0,4,0,10" Background="{DynamicResource Card}" Foreground="{DynamicResource Ink}" AutomationProperties.Name="GitHub token"/>
+     <WrapPanel DockPanel.Dock="Top"><Button Content="{Binding [CheckUpdate]}" Command="{Binding CheckUpdate}"/><Button Content="{Binding [DownloadUpdate]}" Command="{Binding DownloadUpdate}"/><Button Content="{Binding [InstallUpdate]}" Command="{Binding InstallUpdate}"/><Button Content="{Binding [Cancel]}" Command="{Binding Cancel}"/><Button Content="{Binding [OpenReleases]}" Command="{Binding OpenReleases}"/></WrapPanel>
+     <ProgressBar DockPanel.Dock="Top" Value="{Binding UpdateProgress,Mode=OneWay}" Maximum="100" Height="6" Margin="0,8"/>
+     <TextBox Text="{Binding UpdateSummary,Mode=OneWay}" IsReadOnly="True" Padding="12" VerticalScrollBarVisibility="Auto"/>
     </DockPanel>
     <DockPanel Visibility="{Binding ActivationVisible}">
      <TextBlock DockPanel.Dock="Top" Text="{Binding [ActivationHelp]}" Margin="0,0,0,10"/>

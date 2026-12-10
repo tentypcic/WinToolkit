@@ -2,19 +2,19 @@
 
 WinToolkit is a portable, offline Windows service toolkit. Use it on a field laptop to check the Ethernet configuration before connecting to a PLC, find a USB–RS485 adapter in Device Manager, or save a diagnostic report before changing settings.
 
-**Version 0.6.1 · Windows 10 and 11 (x64) · English and Polish**  
+**Version 0.7.0 · Windows 10 and 11 (x64) · English and Polish**  
 **Author:** tentypcic · [GitHub repository](https://github.com/tentypcic/WinToolkit)
 
 ![WinToolkit 0.2.2 dashboard in Polish, showing the Windows build, CPU, RAM, free disk space and diagnostic actions in dark mode](docs/images/dashboard.webp)
 
 ## Quick start
 
-1. Extract `WinToolkit-0.6.1-win-x64.zip` to a local drive or service USB stick.
+1. Extract `WinToolkit-0.7.0-win-x64.zip` to a local drive or service USB stick.
 2. Run `WinToolkit.exe` as a standard user. The portable build includes the .NET runtime.
 3. For the English interface, click **English** in the upper-right corner. On the dashboard, choose **IP configuration** and locate the Ethernet adapter's IPv4 address and subnet mask.
 4. Choose **Export report** to keep a record of the configuration before making changes.
 
-Version 0.6.1 is unsigned. When opened from a download, Windows SmartScreen may show **Unknown publisher**.
+Version 0.7.0 is unsigned. When opened from a download, Windows SmartScreen may show **Unknown publisher**.
 
 ## Feature guide
 
@@ -26,6 +26,7 @@ Version 0.6.1 is unsigned. When opened from a download, Windows SmartScreen may 
 | [Windows maintenance](#windows-maintenance) | Clean up storage, configure Windows, manage a shutdown timer, inspect accounts and make backups. |
 | [Network profiles](#network-profiles) | Save and switch named IPv4 configurations per adapter. |
 | [USB and COM ports](#usb-and-com-ports) | Capture connected devices and compare after connecting a service adapter. |
+| [App updates](#app-updates) | Check stable GitHub Releases, download a verified ZIP and replace the portable EXE after confirmation. |
 | [Activation and licensing](#activation-and-licensing) | Inspect local Windows and classic Office activation status and save HTML or JSON. |
 | [Computer report](#computer-report) | Collect hardware, device drivers and installed programs, then save an offline HTML or JSON report. |
 | [Performance](#performance) | View live CPU and RAM usage and run short CPU and memory throughput checks. |
@@ -127,6 +128,16 @@ Select a saved profile and choose **Apply profile**. Applying requires an elevat
 ### USB and COM ports
 
 Choose **Capture devices**, plug in or unplug the adapter, then **Compare**. The baseline stays in memory for the session until you capture again. WinToolkit compares present USB devices and devices in the Ports class by PnP instance ID and shows additions and removals. Each row includes the Windows name, instance ID, and available COM number, manufacturer and driver version. A composite device can produce several rows.
+
+### App updates
+
+Choose **Check for updates** to contact GitHub for the latest stable WinToolkit release. Checking runs only when requested. This repository is private: enter a GitHub fine-grained personal access token with access to **tentypcic/WinToolkit** and **Contents: Read-only** permission. The token stays in the PasswordBox/current process for this session. It is not written to settings, update plans, reports or logs. **GitHub releases** opens the releases page in your browser.
+
+**Download ZIP** saves the selected release at your chosen location. The application limits the download size and verifies its size and SHA-256 against GitHub release metadata before publishing the local ZIP. Downloads can be cancelled. A failed or cancelled transfer leaves an existing destination file intact.
+
+When a newer version is downloaded, **Install and restart** asks for confirmation, verifies the ZIP again, checks the contained EXE version and stages it beside the application. A helper waits for WinToolkit to exit, preserves the old EXE in a uniquely named **.previous-…exe** file, places the new EXE at the original path and starts it. An immediate launch failure triggers restoration of the previous EXE. The application folder needs write access. You can also extract the downloaded ZIP into a new folder. The previous EXE backup remains available for manual recovery, and staging folders retain helper files and a result record.
+
+Updates use GitHub Releases, which persist beyond temporary Actions artifacts. The Windows workflow publishes a versioned ZIP and a SHA-256 sidecar after verification and the replacement integration check pass on main. Increase **Version** in **Directory.Build.props** for a new release. Existing releases are preserved. The first update-capable version is **0.7.0**; older executables receive this version through a one-time manual download.
 
 ### Activation and licensing
 
