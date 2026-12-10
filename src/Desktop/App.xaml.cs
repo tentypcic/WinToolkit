@@ -10,13 +10,14 @@ public partial class App : System.Windows.Application
     {
         if (e.Args is ["--apply-update",var plan])
         {
-            StartupUri = null;
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
             base.OnStartup(e);
             RunUpdate(plan);
             return;
         }
         base.OnStartup(e);
+        MainWindow = new MainWindow();
+        MainWindow.Show();
     }
 
     private async void RunUpdate(string plan)

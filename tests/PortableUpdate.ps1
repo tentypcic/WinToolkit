@@ -19,7 +19,10 @@ try {
         ConvertTo-Json | Set-Content $plan -Encoding utf8
     $helper = Start-Process $helperPath -ArgumentList @('--apply-update', ('"' + $plan + '"')) -PassThru
     if (!$helper.WaitForExit(60000)) { throw 'Update helper timed out' }
-    if ($helper.ExitCode -ne 0) { throw "Update helper failed ($($helper.ExitCode))" }
+    if ($helper.ExitCode -ne 0) {
+        Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='.NET Runtime'} -MaxEvents 1 -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Message
+        throw "Update helper failed ($($helper.ExitCode))"
+    }
     if (!(Test-Path $backup) -or (Get-FileHash $backup).Hash -ne $hash) { throw 'Original EXE backup is missing or changed' }
     if ((Get-FileHash $exe).Hash -ne $hash -or (Test-Path $candidate)) { throw 'Candidate did not replace the executable' }
     $result = Get-Content (Join-Path $staging 'result.json') -Raw | ConvertFrom-Json
