@@ -61,8 +61,8 @@ internal sealed partial class ShellModel
             };
             yield return new("tool/" + s.Id,s.Name.In(polish),this[s.Settings ? "Maintenance" : "Shortcuts"],s.Name.Pl + " " + s.Name.En + " " + aliases);
         }
-        foreach (var page in new[]{"Home","Library","Maintenance","Shortcuts","Profiles","Usb","Reports","Performance","History"})
-            yield return new("page/" + page,this[page],this["Page"],page == "Profiles" ? "IP IPv4 DNS DHCP adres zmiana switch profile PLC" : page == "Usb" ? "port COM RS485 sterownik driver" : page == "Reports" ? "raport komputer sprzęt sterowniki programy report hardware drivers software" : page == "Performance" ? "CPU RAM benchmark test obciążenie wydajność statystyki performance" : page);
+        foreach (var page in new[]{"Home","Library","Maintenance","Shortcuts","Profiles","Usb","Reports","Performance","Activation","History"})
+            yield return new("page/" + page,this[page],this["Page"],page == "Profiles" ? "IP IPv4 DNS DHCP adres zmiana switch profile PLC" : page == "Usb" ? "port COM RS485 sterownik driver" : page == "Activation" ? "licencja aktywacja klucz KMS OEM MAK Retail Windows Office license activation" : page == "Reports" ? "raport komputer sprzęt sterowniki programy report hardware drivers software" : page == "Performance" ? "CPU RAM benchmark test obciążenie wydajność statystyki performance" : page);
         foreach (var (id,key) in new[]{("backup","Backup"),("timer","Timer"),("abort","AbortTimer"),("key","Oem"),("savekey","SaveKey")})
             yield return new("service/" + id,this[key],this["Maintenance"], Strings.Text[key].Pl + " " + Strings.Text[key].En);
     }

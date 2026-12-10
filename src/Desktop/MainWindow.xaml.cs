@@ -32,6 +32,15 @@ public partial class MainWindow : Window
             };
             return dialog.ShowDialog(this) == true ? dialog.FileName : null;
         });
+        model.ConfigureActivation(() =>
+        {
+            var dialog = new SaveFileDialog
+            {
+                Title = model["SaveActivation"], Filter = "HTML (*.html)|*.html|JSON (*.json)|*.json", DefaultExt = ".html",
+                FileName = $"WinToolkit-{Environment.MachineName}-{DateTime.Now:yyyyMMdd-HHmmss}-activation"
+            };
+            return dialog.ShowDialog(this) == true ? dialog.FileName : null;
+        });
         var monitor = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
         monitor.Tick += (_, _) => model.SamplePerformance();
         Loaded += (_, _) => monitor.Start();

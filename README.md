@@ -2,19 +2,19 @@
 
 WinToolkit is a portable, offline Windows service toolkit. Use it on a field laptop to check the Ethernet configuration before connecting to a PLC, find a USB–RS485 adapter in Device Manager, or save a diagnostic report before changing settings.
 
-**Version 0.6.0 · Windows 10 and 11 (x64) · English and Polish**  
+**Version 0.6.1 · Windows 10 and 11 (x64) · English and Polish**  
 **Author:** tentypcic · [GitHub repository](https://github.com/tentypcic/WinToolkit)
 
 ![WinToolkit 0.2.2 dashboard in Polish, showing the Windows build, CPU, RAM, free disk space and diagnostic actions in dark mode](docs/images/dashboard.webp)
 
 ## Quick start
 
-1. Extract `WinToolkit-0.6.0-win-x64.zip` to a local drive or service USB stick.
+1. Extract `WinToolkit-0.6.1-win-x64.zip` to a local drive or service USB stick.
 2. Run `WinToolkit.exe` as a standard user. The portable build includes the .NET runtime.
 3. For the English interface, click **English** in the upper-right corner. On the dashboard, choose **IP configuration** and locate the Ethernet adapter's IPv4 address and subnet mask.
 4. Choose **Export report** to keep a record of the configuration before making changes.
 
-Version 0.6.0 is unsigned. When opened from a download, Windows SmartScreen may show **Unknown publisher**.
+Version 0.6.1 is unsigned. When opened from a download, Windows SmartScreen may show **Unknown publisher**.
 
 ## Feature guide
 
@@ -26,6 +26,7 @@ Version 0.6.0 is unsigned. When opened from a download, Windows SmartScreen may 
 | [Windows maintenance](#windows-maintenance) | Clean up storage, configure Windows, manage a shutdown timer, inspect accounts and make backups. |
 | [Network profiles](#network-profiles) | Save and switch named IPv4 configurations per adapter. |
 | [USB and COM ports](#usb-and-com-ports) | Capture connected devices and compare after connecting a service adapter. |
+| [Activation and licensing](#activation-and-licensing) | Inspect local Windows and classic Office activation status and save HTML or JSON. |
 | [Computer report](#computer-report) | Collect hardware, device drivers and installed programs, then save an offline HTML or JSON report. |
 | [Performance](#performance) | View live CPU and RAM usage and run short CPU and memory throughput checks. |
 | [Operation history](#operation-history) | Review command output, profile applications, verified backups and shutdown timer operations. |
@@ -126,6 +127,14 @@ Select a saved profile and choose **Apply profile**. Applying requires an elevat
 ### USB and COM ports
 
 Choose **Capture devices**, plug in or unplug the adapter, then **Compare**. The baseline stays in memory for the session until you capture again. WinToolkit compares present USB devices and devices in the Ports class by PnP instance ID and shows additions and removals. Each row includes the Windows name, instance ID, and available COM number, manufacturer and driver version. A composite device can produce several rows.
+
+### Activation and licensing
+
+Choose **Inspect activation** to query the local Software Licensing (SPP) and Office Software Protection (OSPP) providers. Installed-key records for Windows and classic Office show the product, key channel, localized status, remaining service-reported minutes, evaluation end when available, configured KMS host, last discovered KMS host and renewal interval. A GVLK key can also be used with Active Directory activation. The volume activation expiry shown for a licensed GVLK client is an estimate based on remaining minutes at collection time, covering both KMS and domain-based volume activation. An absent expiry is displayed as unavailable. Status is the local service's report.
+
+Provider failures and empty results remain visible. Missing OSPP support is common on systems with no legacy Office provider. An empty provider result alone does not establish whether Office is installed or activated. Microsoft 365 Apps uses a different mechanism: check the Account page in an Office app or Microsoft's installed **vnextdiag.ps1 -action list** tool. This tab covers SPP/OSPP records.
+
+**Save activation report** exports the collected snapshot to offline HTML or JSON, including source errors. Reports contain computer and current user names, license identifiers and possibly corporate KMS host names. Product keys are excluded. The diagnostics read local data and preserve the licensing configuration. Find the tab with **Ctrl+K** and a term such as **KMS**, **OEM**, **Office** or **activation**.
 
 ### Computer report
 

@@ -73,6 +73,15 @@ jobs:
               if ($saveTest -and $saveTest.Current.IsEnabled) { $tested = $true; break }
             }
             if (!$tested) { throw 'Memory test did not complete from its normal UI entry point' }
+            (Find-Button 'Aktywacja i licencje').GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+            (Find-Button 'Sprawdź aktywację').GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+            $activationRead = $false
+            for ($i = 0; $i -lt 240; $i++) {
+              Start-Sleep -Milliseconds 500
+              $saveActivation = Find-Button 'Zapisz raport aktywacji'
+              if ($saveActivation -and $saveActivation.Current.IsEnabled) { $activationRead = $true; break }
+            }
+            if (!$activationRead) { throw 'Activation diagnostics did not complete from its normal UI entry point' }
             $shortcuts = Find-Button 'Skróty Windows'
             if (!$shortcuts) { throw "Shortcuts navigation is missing" }
             $shortcuts.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
