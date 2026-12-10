@@ -91,6 +91,28 @@ public sealed class UpdateTests
     }
 
     [Fact]
+    public async Task ChangedStagedExecutableCannotReplaceTheOriginal()
+    {
+        var root = Directory.CreateTempSubdirectory();
+        try
+        {
+            var staging = root.CreateSubdirectory(".WinToolkit-update-test");
+            string destination = Path.Combine(root.FullName,"WinToolkit.exe");
+            string candidate = Path.Combine(staging.FullName,"WinToolkit.exe");
+            string backup = destination + ".previous.exe";
+            string planPath = Path.Combine(staging.FullName,"update.json");
+            await File.WriteAllTextAsync(destination,"original");
+            await File.WriteAllTextAsync(candidate,"changed");
+            var plan = new PortableUpdatePlan(int.MaxValue,0,destination,candidate,backup,new string('0',64),"0.7.0.0");
+            await File.WriteAllTextAsync(planPath,JsonSerializer.Serialize(plan));
+            await Assert.ThrowsAsync<InvalidDataException>(() => PortableUpdates.ApplyAsync(planPath));
+            Assert.Equal("original",await File.ReadAllTextAsync(destination));
+            Assert.False(File.Exists(backup));
+        }
+        finally { root.Delete(true); }
+    }
+
+    [Fact]
     public async Task UnexpectedRedirectCannotReceiveTheTokenOrPackageRequest()
     {
         int calls = 0;

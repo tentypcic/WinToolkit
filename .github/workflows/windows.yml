@@ -160,6 +160,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          $head = gh api "repos/$env:GITHUB_REPOSITORY/commits/main" --jq .sha
+          if ($LASTEXITCODE -ne 0) { throw 'Could not verify the release branch head' }
+          if ($head -ne $env:GITHUB_SHA) { Write-Output 'A newer main commit is being verified.'; exit 0 }
           $version = ([xml](Get-Content Directory.Build.props -Raw)).Project.PropertyGroup.Version
           $tag = "v$version"
           $zip = "WinToolkit-$version-win-x64.zip"

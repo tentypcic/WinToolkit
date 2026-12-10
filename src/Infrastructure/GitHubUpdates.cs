@@ -98,7 +98,13 @@ public sealed class GitHubUpdates(HttpClient http)
         request.Headers.UserAgent.ParseAdd("WinToolkit-Updater");
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(binary ? "application/octet-stream" : "application/vnd.github+json"));
         request.Headers.Add("X-GitHub-Api-Version","2022-11-28");
-        if (!string.IsNullOrWhiteSpace(token)) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer",token.Trim());
+        if (!string.IsNullOrWhiteSpace(token))
+        {
+            string value = token.Trim();
+            if (!value.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-'))
+                throw new InvalidDataException("Invalid GitHub token format.");
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer",value);
+        }
         return request;
     }
 
