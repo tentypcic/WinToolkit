@@ -23,6 +23,10 @@ $list.ItemsSource = @('Profiles','History')
 $list.SelectedIndex = 0
 $panel.Children.Add($box) | Out-Null
 $panel.Children.Add($list) | Out-Null
+$primary = New-Object Windows.Controls.Button
+$primary.Style = $app.Resources['Primary']
+$primary.Content = 'Run'
+$panel.Children.Add($primary) | Out-Null
 $window.Content = $panel
 function Refresh-Layout {
     $window.UpdateLayout()
@@ -53,7 +57,12 @@ try {
         $app.Resources['Ink'] = [Windows.Media.SolidColorBrush]::new($fg)
         $ground = if ($pair[0] -eq '#FFFFFF') { '#F3F6FB' } else { '#0B1220' }
         $app.Resources['Ground'] = [Windows.Media.SolidColorBrush]::new([Windows.Media.ColorConverter]::ConvertFromString($ground))
+        $accent = if ($pair[0] -eq '#FFFFFF') { '#175FA8' } else { '#79BEFF' }
+        $accentInk = if ($pair[0] -eq '#FFFFFF') { '#FFFFFF' } else { '#081B2E' }
+        $app.Resources['Accent'] = [Windows.Media.SolidColorBrush]::new([Windows.Media.ColorConverter]::ConvertFromString($accent))
+        $app.Resources['AccentInk'] = [Windows.Media.SolidColorBrush]::new([Windows.Media.ColorConverter]::ConvertFromString($accentInk))
         Refresh-Layout
+        Assert-Palette $primary 'Box' 'Run' $app.Resources['Accent'].Color $app.Resources['AccentInk'].Color
         $selected = $list.ItemContainerGenerator.ContainerFromIndex(0)
         Assert-Palette $selected 'Row' 'Profiles' $app.Resources['Ground'].Color $fg
         $other = $list.ItemContainerGenerator.ContainerFromIndex(1)
