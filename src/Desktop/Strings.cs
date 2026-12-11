@@ -32,6 +32,7 @@ internal static class Strings
         ["Profiles"] = new("Profile sieciowe", "Network profiles"),
         ["AdapterLabel"] = new("Karta sieciowa", "Network adapter"),
         ["RefreshNet"] = new("Odśwież karty", "Refresh adapters"),
+        ["ProfilesEmpty"] = new("Brak zapisanych profili dla tej karty. Zapisz pierwszą konfigurację poniżej.", "No saved profiles for this adapter. Save your first configuration below."),
         ["SavedProfiles"] = new("Zapisane profile wybranej karty", "Saved profiles for this adapter"),
         ["ApplyProfile"] = new("Zastosuj profil", "Apply profile"),
         ["DeleteProfile"] = new("Usuń profil", "Delete profile"),
