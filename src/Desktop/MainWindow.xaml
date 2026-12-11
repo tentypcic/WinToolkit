@@ -341,7 +341,7 @@
                     <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
                       <Setter Property="Visibility" Value="Collapsed"/>
                       <Style.Triggers>
-                        <DataTrigger Binding="{Binding Profiles.Count}" Value="0">
+                        <DataTrigger Binding="{Binding HasItems,ElementName=ProfileRows}" Value="False">
                           <Setter Property="Visibility" Value="Visible"/>
                         </DataTrigger>
                       </Style.Triggers>
@@ -360,7 +360,7 @@
                   <ListBox.Style>
                     <Style TargetType="ListBox" BasedOn="{StaticResource {x:Type ListBox}}">
                       <Style.Triggers>
-                        <DataTrigger Binding="{Binding Profiles.Count}" Value="0">
+                        <DataTrigger Binding="{Binding HasItems,ElementName=ProfileRows}" Value="False">
                           <Setter Property="Visibility" Value="Collapsed"/>
                         </DataTrigger>
                       </Style.Triggers>
