@@ -205,59 +205,63 @@
       <TextBlock DockPanel.Dock="Top" Text="{Binding Heading}" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,18"/>
       <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" Foreground="{DynamicResource Muted}" Margin="0,12,0,0" FontSize="12"/>
       <Grid>
-        <DockPanel Visibility="{Binding HomeVisible}">
-          <UniformGrid DockPanel.Dock="Top" Columns="2" Rows="2">
-            <Border Style="{StaticResource Tile}">
-              <StackPanel>
-                <TextBlock Text="{Binding [System]}" Foreground="{DynamicResource Muted}" FontSize="12"/>
-                <TextBlock Text="{Binding OS}" FontWeight="SemiBold" FontSize="18" Margin="0,8,0,0"/>
-              </StackPanel>
-            </Border>
-            <Border Style="{StaticResource Tile}">
-              <StackPanel>
-                <TextBlock Text="{Binding [CPU]}" Foreground="{DynamicResource Muted}" FontSize="12"/>
-                <TextBlock Text="{Binding Cpu}" FontWeight="SemiBold" FontSize="18" Margin="0,8,0,0"/>
-              </StackPanel>
-            </Border>
-            <Border Style="{StaticResource Tile}">
-              <StackPanel>
-                <TextBlock Text="RAM" Foreground="{DynamicResource Muted}" FontSize="12"/>
-                <TextBlock Text="{Binding Ram}" FontWeight="SemiBold" FontSize="18" Margin="0,8,0,0"/>
-              </StackPanel>
-            </Border>
-            <Border Style="{StaticResource Tile}">
-              <StackPanel>
-                <TextBlock Text="{Binding DiskTitle}" Foreground="{DynamicResource Muted}" FontSize="12"/>
-                <TextBlock Text="{Binding DiskFree}" AutomationProperties.AutomationId="SystemDriveFree" FontSize="22" FontWeight="SemiBold" Margin="0,8,0,0">
-                  <TextBlock.Style>
-                    <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
-                      <Style.Triggers>
-                        <DataTrigger Binding="{Binding LowDiskSpace}" Value="True">
-                          <Setter Property="Foreground" Value="{DynamicResource Warning}"/>
-                        </DataTrigger>
-                      </Style.Triggers>
-                    </Style>
-                  </TextBlock.Style>
-                </TextBlock>
-                <ProgressBar AutomationProperties.AutomationId="SystemDriveUsage" AutomationProperties.Name="{Binding [DiskUsage]}" Value="{Binding DiskUsedPercent,Mode=OneWay}" Visibility="{Binding DiskUsageVisible}" Maximum="100" Height="6" Margin="0,8,0,6" ToolTip="{Binding DiskCapacity}">
-                  <ProgressBar.Style>
-                    <Style TargetType="ProgressBar" BasedOn="{StaticResource {x:Type ProgressBar}}">
-                      <Style.Triggers>
-                        <DataTrigger Binding="{Binding LowDiskSpace}" Value="True">
-                          <Setter Property="Foreground" Value="{DynamicResource Warning}"/>
-                        </DataTrigger>
-                      </Style.Triggers>
-                    </Style>
-                  </ProgressBar.Style>
-                </ProgressBar>
-                <TextBlock Text="{Binding DiskCapacity}" AutomationProperties.AutomationId="SystemDriveCapacity" Foreground="{DynamicResource Muted}" FontSize="12"/>
-              </StackPanel>
-            </Border>
-          </UniformGrid>
-          <WrapPanel DockPanel.Dock="Top">
-            <Button Content="{Binding [Save]}" Command="{Binding Export}"/>
-            <Button Content="{Binding [Cancel]}" Command="{Binding Cancel}"/>
-          </WrapPanel>
+        <DockPanel Visibility="{Binding HomeVisible}" x:Name="HomeView">
+          <ScrollViewer DockPanel.Dock="Top" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="{Binding ActualHeight,ElementName=HomeView}">
+            <StackPanel>
+              <UniformGrid Columns="2" Rows="2">
+                <Border Style="{StaticResource Tile}">
+                  <StackPanel>
+                    <TextBlock Text="{Binding [System]}" Foreground="{DynamicResource Muted}" FontSize="12"/>
+                    <TextBlock Text="{Binding OS}" FontWeight="SemiBold" FontSize="18" Margin="0,8,0,0"/>
+                  </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Tile}">
+                  <StackPanel>
+                    <TextBlock Text="{Binding [CPU]}" Foreground="{DynamicResource Muted}" FontSize="12"/>
+                    <TextBlock Text="{Binding Cpu}" FontWeight="SemiBold" FontSize="18" Margin="0,8,0,0"/>
+                  </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Tile}">
+                  <StackPanel>
+                    <TextBlock Text="RAM" Foreground="{DynamicResource Muted}" FontSize="12"/>
+                    <TextBlock Text="{Binding Ram}" FontWeight="SemiBold" FontSize="18" Margin="0,8,0,0"/>
+                  </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Tile}">
+                  <StackPanel>
+                    <TextBlock Text="{Binding DiskTitle}" Foreground="{DynamicResource Muted}" FontSize="12"/>
+                    <TextBlock Text="{Binding DiskFree}" AutomationProperties.AutomationId="SystemDriveFree" FontSize="22" FontWeight="SemiBold" Margin="0,8,0,0">
+                      <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                          <Style.Triggers>
+                            <DataTrigger Binding="{Binding LowDiskSpace}" Value="True">
+                              <Setter Property="Foreground" Value="{DynamicResource Warning}"/>
+                            </DataTrigger>
+                          </Style.Triggers>
+                        </Style>
+                      </TextBlock.Style>
+                    </TextBlock>
+                    <ProgressBar AutomationProperties.AutomationId="SystemDriveUsage" AutomationProperties.Name="{Binding [DiskUsage]}" Value="{Binding DiskUsedPercent,Mode=OneWay}" Visibility="{Binding DiskUsageVisible}" Maximum="100" Height="6" Margin="0,8,0,6" ToolTip="{Binding DiskCapacity}">
+                      <ProgressBar.Style>
+                        <Style TargetType="ProgressBar" BasedOn="{StaticResource {x:Type ProgressBar}}">
+                          <Style.Triggers>
+                            <DataTrigger Binding="{Binding LowDiskSpace}" Value="True">
+                              <Setter Property="Foreground" Value="{DynamicResource Warning}"/>
+                            </DataTrigger>
+                          </Style.Triggers>
+                        </Style>
+                      </ProgressBar.Style>
+                    </ProgressBar>
+                    <TextBlock Text="{Binding DiskCapacity}" AutomationProperties.AutomationId="SystemDriveCapacity" Foreground="{DynamicResource Muted}" FontSize="12"/>
+                  </StackPanel>
+                </Border>
+              </UniformGrid>
+              <WrapPanel>
+                <Button Content="{Binding [Save]}" Command="{Binding Export}"/>
+                <Button Content="{Binding [Cancel]}" Command="{Binding Cancel}"/>
+              </WrapPanel>
+            </StackPanel>
+          </ScrollViewer>
           <TextBox Visibility="{Binding OutputVisible}" Text="{Binding Output,Mode=OneWay}" IsReadOnly="True" Margin="0,8,0,0" Padding="12" FontFamily="Consolas" Background="{DynamicResource Card}" Foreground="{DynamicResource Ink}" BorderThickness="0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" FontSize="13" TextWrapping="Wrap"/>
         </DockPanel>
         <DockPanel Visibility="{Binding LibraryVisible}">

@@ -2,7 +2,7 @@
 
 A portable Windows service toolkit for troubleshooting PCs, configuring network adapters and collecting diagnostic reports. Built for technicians and automation engineers working with Windows workstations, PLC connections and USB–serial adapters.
 
-**Version 0.9.1 · Windows 10 and 11 x64 · Polish and English · Light and dark themes**  
+**Version 0.9.2 · Windows 10 and 11 x64 · Polish and English · Light and dark themes**  
 **Created by tentypcic**
 
 [Download the latest release](https://github.com/tentypcic/WinToolkit/releases/latest) · [Report an issue](https://github.com/tentypcic/WinToolkit/issues) · [Project specification](docs/Projekt.md)
@@ -35,7 +35,7 @@ Version 0.9.0 unifies every screen with a quieter navigation panel, grouped sett
 3. For the English interface, click **English** in the upper-right corner. Open **Command library**, select **IP configuration** and choose **Run operation** to inspect the Ethernet IPv4 address and subnet mask.
 4. Choose **Export report** to keep a record of the configuration before making changes.
 
-Version 0.9.1 is unsigned. When opened from a download, Windows SmartScreen may show **Unknown publisher**.
+Version 0.9.2 is unsigned. When opened from a download, Windows SmartScreen may show **Unknown publisher**.
 
 ## Feature guide
 
