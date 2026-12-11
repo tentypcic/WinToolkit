@@ -1,15 +1,21 @@
 # WinToolkit
 
-WinToolkit is a portable, offline Windows service toolkit. Use it on a field laptop to check the Ethernet configuration before connecting to a PLC, find a USB–RS485 adapter in Device Manager, or save a diagnostic report before changing settings.
+A portable Windows service toolkit for troubleshooting PCs, configuring network adapters and collecting diagnostic reports. Built for technicians and automation engineers working with Windows workstations, PLC connections and USB–serial adapters.
 
-**Version 0.7.1 · Windows 10 and 11 (x64) · English and Polish**  
-**Author:** tentypcic · [GitHub repository](https://github.com/tentypcic/WinToolkit)
+**Version 0.7.1 · Windows 10 and 11 x64 · Polish and English · Light and dark themes**  
+**Created by tentypcic**
 
-![WinToolkit 0.2.2 dashboard in Polish, showing the Windows build, CPU, RAM, free disk space and diagnostic actions in dark mode](docs/images/dashboard.webp)
+[Download the latest release](https://github.com/tentypcic/WinToolkit/releases/latest) · [Report an issue](https://github.com/tentypcic/WinToolkit/issues) · [Project specification](docs/Projekt.md)
+
+WinToolkit runs from a local folder or service USB drive and includes the .NET runtime. Diagnostics, reports, network profiles and backups work offline. Checking for application updates requires internet access. System changes require the applicable privileges and confirmation.
+
+![WinToolkit dashboard preview from version 0.2.2](docs/images/dashboard.webp)
+
+*The screenshot shows the early 0.2.2 dashboard. The current version includes the modules listed below.*
 
 ## Quick start
 
-1. Extract `WinToolkit-0.7.1-win-x64.zip` to a local drive or service USB stick.
+1. Download the **win-x64 ZIP** from [Releases](https://github.com/tentypcic/WinToolkit/releases/latest), then extract it to a local drive or service USB stick.
 2. Run `WinToolkit.exe` as a standard user. The portable build includes the .NET runtime.
 3. For the English interface, click **English** in the upper-right corner. On the dashboard, choose **IP configuration** and locate the Ethernet adapter's IPv4 address and subnet mask.
 4. Choose **Export report** to keep a record of the configuration before making changes.
@@ -131,7 +137,7 @@ Choose **Capture devices**, plug in or unplug the adapter, then **Compare**. The
 
 ### App updates
 
-Choose **Check for updates** to contact GitHub for the latest stable WinToolkit release. Checking runs only when requested. This repository is private: enter a GitHub fine-grained personal access token with access to **tentypcic/WinToolkit** and **Contents: Read-only** permission. The token stays in the PasswordBox/current process for this session. It is not written to settings, update plans, reports or logs. **GitHub releases** opens the releases page in your browser.
+Choose **Check for updates** to contact GitHub for the latest stable WinToolkit release. Checking runs when requested. Public releases can be checked and downloaded with the token field empty. If repository access is restricted, use a GitHub fine-grained personal access token with access to **tentypcic/WinToolkit** and **Contents: Read-only** permission. The token stays in the current process for the session. **GitHub releases** opens the releases page in your browser.
 
 **Download ZIP** saves the selected release at your chosen location. The application limits the download size and verifies its size and SHA-256 against GitHub release metadata before publishing the local ZIP. Downloads can be cancelled. A failed or cancelled transfer leaves an existing destination file intact.
 
@@ -179,6 +185,20 @@ History files stay on the serviced computer under `%LOCALAPPDATA%\WinToolkit\His
 | Find the COM port of a USB–RS485 adapter | **USB and COM ports → Capture devices** before plugging in, then **Compare**. |
 | Open the classic Control Panel | **Windows shortcuts → Control Panel**. |
 | Reopen a previous diagnostic result | In **Operation history**, select an entry and choose **Open result**. |
+
+## Architecture
+
+| Project | Responsibility |
+|---|---|
+| `src/Domain` | Operation results, network profiles, computer reports, activation records and update metadata. |
+| `src/Application` | Built-in operation and shortcut catalogues, execution contracts and permission checks. |
+| `src/Infrastructure` | Windows process execution, CIM and registry inventory, backups, history, networking and GitHub update downloads. |
+| `src/Desktop` | WPF views, MVVM bindings, navigation, themes and Polish/English interface text. |
+| `tests` | Unit tests, Windows integration tests, UI checks and portable-update verification. |
+
+## Development roadmap
+
+The current release contains 19 built-in command operations alongside the graphical service tools above. Planned development includes a larger command catalogue with compatibility and risk metadata, guided file restoration, disk and partition inventory, and service-session reports.
 
 ## Build and test
 
