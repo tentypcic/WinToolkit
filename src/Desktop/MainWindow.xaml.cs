@@ -107,9 +107,9 @@ public partial class MainWindow : Window
     private void SetTheme(bool light)
     {
         string[] colors = light
-            ? ["#F3F6FB", "#FFFFFF", "#17263B", "#175FA8", "#53647A", "#D3DDE9", "#E9EFF7", "#FFFFFF"]
-            : ["#0B1220", "#182537", "#EDF3FC", "#79BEFF", "#A9B6C8", "#304056", "#111C2B", "#081B2E"];
-        string[] keys = ["Ground", "Card", "Ink", "Accent", "Muted", "Stroke", "Sidebar", "AccentInk"];
+            ? ["#F3F6FB", "#FFFFFF", "#17263B", "#175FA8", "#53647A", "#D3DDE9", "#E9EFF7", "#FFFFFF", "#925500"]
+            : ["#0B1220", "#182537", "#EDF3FC", "#79BEFF", "#A9B6C8", "#304056", "#111C2B", "#081B2E", "#F4BA5A"];
+        string[] keys = ["Ground", "Card", "Ink", "Accent", "Muted", "Stroke", "Sidebar", "AccentInk", "Warning"];
         for (int i = 0; i < keys.Length; i++)
             System.Windows.Application.Current.Resources[keys[i]] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(colors[i]));
     }

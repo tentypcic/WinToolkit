@@ -2,7 +2,20 @@
   <DockPanel Margin="20">
     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,20">
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-        <Button Content="{Binding [Theme]}" Command="{Binding Theme}"/>
+        <Button Content="{Binding ThemeAction}" Command="{Binding Theme}" ToolTip="{Binding ThemeAction}" AutomationProperties.Name="{Binding ThemeAction}" AutomationProperties.AutomationId="ThemeToggle">
+          <Button.ContentTemplate>
+            <DataTemplate>
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="24"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="16" Text="{Binding DataContext.ThemeGlyph,RelativeSource={RelativeSource AncestorType=Button}}" VerticalAlignment="Center" Foreground="{DynamicResource Accent}"/>
+                <TextBlock Grid.Column="1" Text="{Binding}" VerticalAlignment="Center"/>
+              </Grid>
+            </DataTemplate>
+          </Button.ContentTemplate>
+        </Button>
         <Button Content="{Binding [Language]}" Command="{Binding Language}"/>
       </StackPanel>
       <StackPanel>
@@ -214,8 +227,30 @@
             </Border>
             <Border Style="{StaticResource Tile}">
               <StackPanel>
-                <TextBlock Text="{Binding [Free]}" Foreground="{DynamicResource Muted}" FontSize="12"/>
-                <TextBlock Text="{Binding Disk}" FontWeight="SemiBold" FontSize="18" Margin="0,8,0,0"/>
+                <TextBlock Text="{Binding DiskTitle}" Foreground="{DynamicResource Muted}" FontSize="12"/>
+                <TextBlock Text="{Binding DiskFree}" AutomationProperties.AutomationId="SystemDriveFree" FontSize="22" FontWeight="SemiBold" Margin="0,8,0,0">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding LowDiskSpace}" Value="True">
+                          <Setter Property="Foreground" Value="{DynamicResource Warning}"/>
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+                <ProgressBar AutomationProperties.AutomationId="SystemDriveUsage" AutomationProperties.Name="{Binding [DiskUsage]}" Value="{Binding DiskUsedPercent,Mode=OneWay}" Visibility="{Binding DiskUsageVisible}" Maximum="100" Height="6" Margin="0,8,0,6" ToolTip="{Binding DiskCapacity}">
+                  <ProgressBar.Style>
+                    <Style TargetType="ProgressBar" BasedOn="{StaticResource {x:Type ProgressBar}}">
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding LowDiskSpace}" Value="True">
+                          <Setter Property="Foreground" Value="{DynamicResource Warning}"/>
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </ProgressBar.Style>
+                </ProgressBar>
+                <TextBlock Text="{Binding DiskCapacity}" AutomationProperties.AutomationId="SystemDriveCapacity" Foreground="{DynamicResource Muted}" FontSize="12"/>
               </StackPanel>
             </Border>
           </UniformGrid>

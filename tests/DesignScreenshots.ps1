@@ -46,7 +46,12 @@ try {
    Click $pages[$index]
    Capture "$theme-$index"
   }
-  Click 'Zmień motyw'
+  $id = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,'ThemeToggle')
+  $toggle = $window.FindFirst([Windows.Automation.TreeScope]::Descendants,$id)
+  $expected = if ($theme -eq 'dark') { 'Jasny motyw' } else { 'Ciemny motyw' }
+  if (!$toggle -or $toggle.Current.Name -ne $expected) { throw 'Incorrect target theme label' }
+  $toggle.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+  Start-Sleep -Milliseconds 350
  }
  # Check that all navigation entries remain accessible at the supported minimum size.
  $window.GetCurrentPattern([Windows.Automation.TransformPattern]::Pattern).Resize(780,540)
@@ -56,5 +61,19 @@ try {
  Capture 'compact-maintenance'
  Click 'Pulpit'
  Click 'English'
+ if (!(Button 'Light theme')) { throw 'Theme action did not translate to English' }
+ $id = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,'SystemDriveUsage')
+ $driveBar = $window.FindFirst([Windows.Automation.TreeScope]::Descendants,$id)
+ if (!$driveBar) { throw 'System drive usage bar is missing' }
+ $usage = $driveBar.GetCurrentPattern([Windows.Automation.RangeValuePattern]::Pattern).Current.Value
+ if ($usage -le 0 -or $usage -gt 100) { throw "Invalid system drive usage: $usage" }
+ foreach ($field in 'SystemDriveFree','SystemDriveCapacity') {
+  $id = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$field)
+  $text = $window.FindFirst([Windows.Automation.TreeScope]::Descendants,$id)
+  if (!$text -or $text.Current.Name -notmatch 'GiB') { throw "Missing capacity information: $field" }
+ }
  Capture 'compact-english'
+ Click 'Light theme'
+ if (!(Button 'Dark theme')) { throw 'English theme label did not update after switching' }
+ Capture 'compact-english-light' 
 } finally { if (!$app.HasExited) { $app.Kill() } }

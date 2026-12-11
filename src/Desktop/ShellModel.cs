@@ -44,7 +44,13 @@ internal sealed partial class ShellModel : INotifyPropertyChanged
         });
         NetworkAction = new UiCommand(async p => await Guard(() => ProfileActionAsync((string)p!)), () => !IsBusy);
         Navigate = new UiCommand(async p => { palette = false; section = (string)p!; Notify(); if (section == "Profiles") await Guard(RefreshAdapters); }, () => !IsBusy);
-        Theme = new UiCommand(_ => { light = !light; this.setTheme(light); });
+        Theme = new UiCommand(_ =>
+        {
+            light = !light;
+            this.setTheme(light);
+            Notify(nameof(ThemeAction));
+            Notify(nameof(ThemeGlyph));
+        });
         Language = new UiCommand(_ => { polish = !polish; RefreshChoices(); Notify(); });
         Quick = new UiCommand(async p => await Guard(() => Execute((string)p!)), () => !IsBusy);
         Run = new UiCommand(async _ => await Guard(() => Execute(Selected!.Operation.Id)), () => !IsBusy && Selected != null);
@@ -85,7 +91,17 @@ internal sealed partial class ShellModel : INotifyPropertyChanged
     public string OS => pc?.OS ?? "—";
     public string Cpu => pc?.Cpu ?? "—";
     public string Ram => pc?.Ram ?? "—";
-    public string Disk => pc?.Disk ?? "—";
+    public string ThemeAction => this[light ? "UseDarkTheme" : "UseLightTheme"];
+    public string ThemeGlyph => light ? "\uE708" : "\uE706";
+    public string DiskTitle => pc?.SystemDrive is { } drive
+        ? $"{this["SystemDrive"]} ({drive.Root.TrimEnd('\\')})" : this["SystemDrive"];
+    public string DiskFree => pc?.SystemDrive is { UsedPercent: not null } drive
+        ? $"{drive.FreeBytes / 1073741824d:N1} GiB {this["SpaceFree"]}" : "—";
+    public string DiskCapacity => pc?.SystemDrive is { UsedPercent: { } used } drive
+        ? string.Format(this["SpaceCapacity"], drive.TotalBytes / 1073741824d, used) : "—";
+    public double DiskUsedPercent => pc?.SystemDrive?.UsedPercent ?? 0;
+    public bool LowDiskSpace => pc?.SystemDrive?.LowFreeSpace == true;
+    public Visibility DiskUsageVisible => pc?.SystemDrive?.UsedPercent != null ? Visibility.Visible : Visibility.Collapsed;
     public string Search
     {
         get => search;
