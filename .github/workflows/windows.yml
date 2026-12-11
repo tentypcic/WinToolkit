@@ -86,6 +86,16 @@ jobs:
             foreach ($title in 'Sprawdź nową wersję','Pobierz ZIP','Zainstaluj i uruchom ponownie') {
               if (!(Find-Button $title)) { throw "Missing update action: $title" }
             }
+            (Find-Button 'Bateria i czujniki').GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+            (Find-Button 'Odczytaj parametry').GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+            $hardwareRead = $false
+            for ($i = 0; $i -lt 120; $i++) {
+              Start-Sleep -Milliseconds 500
+              $saveHardware = Find-Button 'Zapisz raport sprzętowy'
+              if ($saveHardware -and $saveHardware.Current.IsEnabled) { $hardwareRead = $true; break }
+            }
+            if (!$hardwareRead) { throw 'Battery and sensor snapshot did not complete from its normal UI entry point' }
+            if (!(Find-Button 'Historia baterii Windows')) { throw 'Native battery history action is missing' }
             $shortcuts = Find-Button 'Skróty Windows'
             if (!$shortcuts) { throw "Shortcuts navigation is missing" }
             $shortcuts.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()

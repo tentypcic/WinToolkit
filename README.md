@@ -2,7 +2,7 @@
 
 A portable Windows service toolkit for troubleshooting PCs, configuring network adapters and collecting diagnostic reports. Built for technicians and automation engineers working with Windows workstations, PLC connections and USB–serial adapters.
 
-**Version 0.7.2 · Windows 10 and 11 x64 · Polish and English · Light and dark themes**  
+**Version 0.8.0 · Windows 10 and 11 x64 · Polish and English · Light and dark themes**  
 **Created by tentypcic**
 
 [Download the latest release](https://github.com/tentypcic/WinToolkit/releases/latest) · [Report an issue](https://github.com/tentypcic/WinToolkit/issues) · [Project specification](docs/Projekt.md)
@@ -20,7 +20,7 @@ WinToolkit runs from a local folder or service USB drive and includes the .NET r
 3. For the English interface, click **English** in the upper-right corner. On the dashboard, choose **IP configuration** and locate the Ethernet adapter's IPv4 address and subnet mask.
 4. Choose **Export report** to keep a record of the configuration before making changes.
 
-Version 0.7.2 is unsigned. When opened from a download, Windows SmartScreen may show **Unknown publisher**.
+Version 0.8.0 is unsigned. When opened from a download, Windows SmartScreen may show **Unknown publisher**.
 
 ## Feature guide
 
@@ -32,6 +32,7 @@ Version 0.7.2 is unsigned. When opened from a download, Windows SmartScreen may 
 | [Windows maintenance](#windows-maintenance) | Clean up storage, configure Windows, manage a shutdown timer, inspect accounts and make backups. |
 | [Network profiles](#network-profiles) | Save and switch named IPv4 configurations per adapter. |
 | [USB and COM ports](#usb-and-com-ports) | Capture connected devices and compare after connecting a service adapter. |
+| [Battery and sensors](#battery-and-sensors) | Read laptop battery condition and available voltage, temperature, power and fan telemetry; export a hardware report. |
 | [App updates](#app-updates) | Check stable GitHub Releases, download a verified ZIP and replace the portable EXE after confirmation. |
 | [Activation and licensing](#activation-and-licensing) | Inspect local Windows and classic Office activation status and save HTML or JSON. |
 | [Computer report](#computer-report) | Collect hardware, device drivers and installed programs, then save an offline HTML or JSON report. |
@@ -134,6 +135,16 @@ Select a saved profile and choose **Apply profile**. Applying requires an elevat
 ### USB and COM ports
 
 Choose **Capture devices**, plug in or unplug the adapter, then **Compare**. The baseline stays in memory for the session until you capture again. WinToolkit compares present USB devices and devices in the Ports class by PnP instance ID and shows additions and removals. Each row includes the Windows name, instance ID, and available COM number, manufacturer and driver version. A composite device can produce several rows.
+
+### Battery and sensors
+
+Select **Read hardware parameters** to collect an on-demand snapshot. The top row shows external power, battery presence and charge level as reported by Windows. Each reported battery shows design and full-charge capacity, capacity health, estimated wear, reported cycles, battery voltage and design voltage separately, charging/discharging state and available charge/discharge power.
+
+Health is full-charge capacity divided by design capacity. Wear is derived only when this ratio is within 0–100%. A ratio above 100% remains visible and can reflect calibration or firmware data. Relative or unknown capacity units remain labelled as driver units and are not converted to mWh or watts. A reported cycle count of zero can mean the counter is unsupported. Battery records are matched by their instance ID; unavailable information stays blank.
+
+The sensor list includes available voltage (V), current (A), temperature (°C), power (W), fan speed (RPM), clocks (MHz) and load (%), with the device name and provider. Supported LibreHardwareMonitor or OpenHardwareMonitor versions must be running with WMI export available. **Get LibreHardwareMonitor** opens the official release page. On supported NVIDIA systems, WinToolkit also queries the driver's installed nvidia-smi tool for temperature, utilization, power and graphics clock. Windows ACPI thermal zones retain their zone names. These are provider readings, and some values may be absent, unsupported or differently labelled by firmware. Assessing power-supply health and voltage quality requires measuring equipment.
+
+**Provider availability** lists each queried source, record count and any errors. A desktop with no battery has a separate no-battery message. Missing providers do not cause the entire snapshot to fail. Readings are timestamped, collection can be cancelled and the total collection timeout is 45 seconds. **Save hardware report** exports the captured snapshot as HTML or JSON. **Windows battery history** saves Windows' own powercfg battery report as a separate HTML file when available, including the history maintained by Windows.
 
 ### App updates
 

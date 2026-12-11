@@ -47,6 +47,16 @@ public partial class MainWindow : Window
                 var dialog = new SaveFileDialog { Filter = "ZIP (*.zip)|*.zip",FileName = name,DefaultExt = ".zip" };
                 return dialog.ShowDialog(this) == true ? dialog.FileName : null;
             }, () => System.Windows.Application.Current.Shutdown());
+        model.ConfigureHardware(history =>
+        {
+            var dialog = new SaveFileDialog
+            {
+                Title = model[history ? "WindowsBatteryReport" : "SaveHardware"],
+                Filter = history ? "HTML (*.html)|*.html" : "HTML (*.html)|*.html|JSON (*.json)|*.json",DefaultExt = ".html",
+                FileName = $"WinToolkit-{Environment.MachineName}-{DateTime.Now:yyyyMMdd-HHmmss}-" + (history ? "battery-history" : "hardware")
+            };
+            return dialog.ShowDialog(this) == true ? dialog.FileName : null;
+        });
         var monitor = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
         monitor.Tick += (_, _) => model.SamplePerformance();
         Loaded += (_, _) => monitor.Start();

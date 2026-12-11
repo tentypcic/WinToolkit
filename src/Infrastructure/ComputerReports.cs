@@ -30,6 +30,11 @@ public static class ComputerReports
 
     public static string SectionTitle(string id, bool polish) => id switch
     {
+        "hardware-notes" => polish ? "Zakres odczytu sprzętu" : "Hardware reading scope",
+        "hardware-power" => polish ? "Zasilanie systemu" : "System power",
+        "hardware-batteries" => polish ? "Baterie" : "Batteries",
+        "hardware-sensors" => polish ? "Czujniki" : "Sensors",
+        "hardware-sources" => polish ? "Dostępność źródeł" : "Source availability",
         "activation-notes" => polish ? "Zakres diagnostyki aktywacji" : "Activation diagnostics scope",
         var name when name.StartsWith("activation-",StringComparison.Ordinal) => name[11..],
         "system" => polish ? "Komputer" : "Computer",
@@ -53,6 +58,13 @@ public static class ComputerReports
         static string E(string? value) => WebUtility.HtmlEncode(value ?? "");
         bool activation = report.Sections.Length > 0 && report.Sections.All(s => s.Id.StartsWith("activation-",StringComparison.Ordinal));
         var title = activation ? (polish ? "Raport aktywacji" : "Activation report") : (polish ? "Raport komputera" : "Computer report");
+        bool hardware = report.Sections.Length > 0 && report.Sections.All(s => s.Id.StartsWith("hardware-",StringComparison.Ordinal));
+        if (hardware) title = polish ? "Raport baterii i czujników" : "Battery and sensor report";
+        string introduction = polish
+            ? "Sprzęt i sterowniki pochodzą z CIM. Programy obejmują rejestr komputera i bieżącego użytkownika oraz jego pakiety aplikacji. Programy Portable mogą nie pojawić się na liście. Nazwy pól odpowiadają źródłom Windows, pojemności podano w bajtach, prędkości pamięci w MHz. Puste pole oznacza brak wartości."
+            : "Hardware and drivers come from CIM. Programs cover the machine and current user registry plus that user's app packages. Portable apps may be absent. Field names follow Windows sources, capacities use bytes and memory clock rates use MHz. An empty field indicates an unavailable value.";
+        if (activation) introduction = polish ? "Lokalny odczyt statusu aktywacji, z oznaczeniem źródeł i błędów." : "Local activation status with source information and collection errors.";
+        if (hardware) introduction = polish ? "Odczyt baterii i telemetrii z oznaczeniem źródeł, jednostek i błędów. Puste pola oznaczają brak danych." : "Battery and telemetry readings with sources, units and errors. Empty fields indicate unavailable data.";
         var html = new StringBuilder($$"""
             <!doctype html><html lang="{{(polish ? "pl" : "en")}}"><meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1"><title>{{title}} — {{E(report.Computer)}}</title>
@@ -60,9 +72,7 @@ public static class ComputerReports
             <h1>{{title}} — {{E(report.Computer)}}</h1><p>WinToolkit {{E(report.ToolkitVersion)}} · {{E(report.WindowsUser)}}</p>
             <p>{{report.Started:O}} → {{report.Completed:O}}</p>
             """);
-        html.Append("<p>").Append(E(activation ? (polish ? "Lokalny odczyt statusu aktywacji, z oznaczeniem źródeł i błędów." : "Local activation status with source information and collection errors.") : polish
-            ? "Sprzęt i sterowniki pochodzą z CIM. Programy obejmują rejestr komputera i bieżącego użytkownika oraz jego pakiety aplikacji. Programy Portable mogą nie pojawić się na liście. Nazwy pól odpowiadają źródłom Windows, pojemności podano w bajtach, prędkości pamięci w MHz. Puste pole oznacza brak wartości."
-            : "Hardware and drivers come from CIM. Programs cover the machine and current user registry plus that user's app packages. Portable apps may be absent. Field names follow Windows sources, capacities use bytes and memory clock rates use MHz. An empty field indicates an unavailable value.")).Append("</p>");
+        html.Append("<p>").Append(E(introduction)).Append("</p>");
         foreach (var section in report.Sections)
         {
             html.Append("<section><h2>").Append(E(SectionTitle(section.Id,polish))).Append(" (").Append(section.Rows.Length).Append(")</h2>");
