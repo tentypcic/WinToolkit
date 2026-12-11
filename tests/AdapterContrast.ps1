@@ -46,12 +46,12 @@ function Assert-Palette($visual, $part, $caption, $background, $foreground) {
 }
 try {
     $window.Show()
-    foreach ($pair in @(@('#202D40','#EEF5FF'),@('#FFFFFF','#162439'))) {
+    foreach ($pair in @(@('#182537','#EDF3FC'),@('#FFFFFF','#17263B'))) {
         $bg = [Windows.Media.ColorConverter]::ConvertFromString($pair[0])
         $fg = [Windows.Media.ColorConverter]::ConvertFromString($pair[1])
         $app.Resources['Card'] = [Windows.Media.SolidColorBrush]::new($bg)
         $app.Resources['Ink'] = [Windows.Media.SolidColorBrush]::new($fg)
-        $ground = if ($pair[0] -eq '#FFFFFF') { '#F2F5FA' } else { '#101720' }
+        $ground = if ($pair[0] -eq '#FFFFFF') { '#F3F6FB' } else { '#0B1220' }
         $app.Resources['Ground'] = [Windows.Media.SolidColorBrush]::new([Windows.Media.ColorConverter]::ConvertFromString($ground))
         Refresh-Layout
         $selected = $list.ItemContainerGenerator.ContainerFromIndex(0)

@@ -146,6 +146,13 @@ jobs:
           } finally {
             if (!$app.HasExited) { $app.Kill() }
           }
+      - name: Capture every screen in light and dark themes
+        run: pwsh -File tests/DesignScreenshots.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: WinToolkit-design-previews
+          path: screenshots/*.png
       - name: Apply portable update and preserve previous EXE
         run: pwsh -File tests/PortableUpdate.ps1
       - uses: actions/upload-artifact@v4
