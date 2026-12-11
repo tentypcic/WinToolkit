@@ -41,7 +41,8 @@ foreach ($key in $keys) {
     $state = Single-Match $status $key
     $cycle = Single-Match $cycles $key
     $deviceId = $key -replace '_\d+$',''
-    $legacy = Single-Match $win32 $deviceId 'DeviceID'
+    $legacy = Single-Match $win32 $deviceId 'PNPDeviceID'
+    if (!$legacy) { $legacy = Single-Match $win32 $deviceId 'DeviceID' }
     if ($legacy) { $usedWin32.Add([string]$legacy.DeviceID) | Out-Null }
     $name = if ($info.DeviceName) { [string]$info.DeviceName } elseif ($legacy.Name) { [string]$legacy.Name } else { $key }
     $batteries.Add([pscustomobject]@{

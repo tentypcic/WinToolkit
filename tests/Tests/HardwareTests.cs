@@ -76,6 +76,53 @@ public sealed class HardwareTests
 
     [Fact]
     [Trait("Platform","Windows")]
+    public async Task ScriptMatchesMultiplePacksByPnpIdentityWithoutDuplicatingFallbackRows()
+    {
+        const string fixtures = """
+            function Get-CimInstance {
+                param($Namespace,$ClassName,$OperationTimeoutSec)
+                switch ($ClassName) {
+                    'Win32_Battery' {
+                        [pscustomobject]@{DeviceID='vendor-A';PNPDeviceID='ACPI\PACK\0';Name='A';DesignVoltage=11000;EstimatedChargeRemaining=50}
+                        [pscustomobject]@{DeviceID='vendor-B';PNPDeviceID='ACPI\PACK\1';Name='B';DesignVoltage=7000;EstimatedChargeRemaining=20}
+                    }
+                    'BatteryStaticData' {
+                        [pscustomobject]@{InstanceName='ACPI\PACK\0_0';Active=$true;DeviceName='A';Capabilities=0;DesignedCapacity=1000}
+                        [pscustomobject]@{InstanceName='ACPI\PACK\1_0';Active=$true;DeviceName='B';Capabilities=1073741824;DesignedCapacity=1000}
+                    }
+                    'BatteryFullChargedCapacity' {
+                        [pscustomobject]@{InstanceName='ACPI\PACK\0_0';Active=$true;FullChargedCapacity=800}
+                        [pscustomobject]@{InstanceName='ACPI\PACK\1_0';Active=$true;FullChargedCapacity=500}
+                    }
+                    'BatteryStatus' {
+                        [pscustomobject]@{InstanceName='ACPI\PACK\0_0';Active=$true;RemainingCapacity=400;Voltage=12000;ChargeRate=1000;Charging=$true;PowerOnline=$true}
+                        [pscustomobject]@{InstanceName='ACPI\PACK\1_0';Active=$true;RemainingCapacity=100;Voltage=8000;ChargeRate=1000;Charging=$true;PowerOnline=$true}
+                    }
+                }
+            }
+            """;
+        using var resource = typeof(HardwareDiagnostics).Assembly.GetManifestResourceStream("WinToolkit.Infrastructure.HardwareInventory.ps1")!;
+        using var reader = new StreamReader(resource);
+        var script = fixtures + "\n" + await reader.ReadToEndAsync();
+        var label = new Label("Fixture","Fixture");
+        var output = await new WindowsRunner(utf8: true).RunAsync(new Operation("fixture",label,label,
+            @"WindowsPowerShell\v1.0\powershell.exe",["-NoProfile","-NonInteractive","-EncodedCommand",
+                Convert.ToBase64String(System.Text.Encoding.Unicode.GetBytes(script))]),default);
+        Assert.True(output.ExitCode == 0,output.Error);
+        var payload = JsonSerializer.Deserialize<HardwarePayload>(output.Output)!;
+        Assert.Equal(2,payload.Batteries.Length);
+        var a = payload.Batteries.Single(b => b.Name == "A");
+        var b = payload.Batteries.Single(b => b.Name == "B");
+        Assert.Equal(80,a.HealthPercent!.Value);
+        Assert.Equal(50,b.HealthPercent!.Value);
+        Assert.Equal(11,a.DesignVoltage!.Value);
+        Assert.Equal(12,a.Voltage!.Value);
+        Assert.Equal(1,a.ChargeWatts!.Value);
+        Assert.Null(b.ChargeWatts);
+    }
+
+    [Fact]
+    [Trait("Platform","Windows")]
     public async Task NativeBatteryReportPublishesHtmlOrPreservesTheExistingFile()
     {
         var dir = Directory.CreateTempSubdirectory();
