@@ -9,7 +9,7 @@
     </StackPanel>
    </StackPanel>
   </DockPanel>
-  <Border CornerRadius="12" Margin="0,0,24,0" DockPanel.Dock="Left"><ScrollViewer Width="228" Margin="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="12" Background="{DynamicResource Sidebar}"><StackPanel>
+  <Border CornerRadius="12" Margin="0,0,24,0" DockPanel.Dock="Left" Background="{DynamicResource Sidebar}"><ScrollViewer Width="228" Margin="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="12" Background="Transparent"><StackPanel>
    <Button Click="OpenSearch" Content="{Binding [Find]}" Margin="0,0,0,14"/>
    <Button Content="{Binding [Home]}" Command="{Binding Navigate}" CommandParameter="Home" ToolTip="{Binding [Home]}" Tag=""><Button.Style><Style TargetType="Button" BasedOn="{StaticResource Navigation}"><Style.Triggers><DataTrigger Binding="{Binding Section}" Value="Home"><Setter Property="FontWeight" Value="Bold"/><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter Property="BorderThickness" Value="3,0,0,0"/><Setter Property="Background" Value="{DynamicResource Card}"/><Setter Property="Foreground" Value="{DynamicResource Accent}"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
    <Button Content="{Binding [Library]}" Command="{Binding Navigate}" CommandParameter="Library" ToolTip="{Binding [Library]}" Tag=""><Button.Style><Style TargetType="Button" BasedOn="{StaticResource Navigation}"><Style.Triggers><DataTrigger Binding="{Binding Section}" Value="Library"><Setter Property="FontWeight" Value="Bold"/><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter Property="BorderThickness" Value="3,0,0,0"/><Setter Property="Background" Value="{DynamicResource Card}"/><Setter Property="Foreground" Value="{DynamicResource Accent}"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
@@ -39,7 +39,7 @@
     </DockPanel>
     <DockPanel Visibility="{Binding LibraryVisible}">
      <TextBlock DockPanel.Dock="Top" Text="{Binding [Search]}"/><TextBox DockPanel.Dock="Top" Text="{Binding Search,UpdateSourceTrigger=PropertyChanged}" Padding="10,8" Margin="0,4,0,8"/>
-     <Border Style="{StaticResource SectionCard}" DockPanel.Dock="Bottom"><StackPanel Margin="0,8"><TextBlock Text="{Binding Detail}"/><TextBlock Text="{Binding Preview}" FontFamily="Consolas" Margin="0,8"/><Button Content="{Binding [Run]}" Command="{Binding Run}" Style="{StaticResource Primary}"/></StackPanel>
+     <Border Style="{StaticResource SectionCard}" DockPanel.Dock="Bottom" Margin="0,12,0,0"><StackPanel Margin="0,8"><TextBlock Text="{Binding Detail}"/><TextBlock Text="{Binding Preview}" FontFamily="Consolas" Margin="0,8"/><Button Content="{Binding [Run]}" Command="{Binding Run}" Style="{StaticResource Primary}"/></StackPanel>
      </Border><ListBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}" DisplayMemberPath="Title"/>
     </DockPanel>
     <ScrollViewer Visibility="{Binding ShortcutsVisible}" VerticalScrollBarVisibility="Auto">
