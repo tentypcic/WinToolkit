@@ -9,9 +9,9 @@ A portable Windows service toolkit for troubleshooting PCs, configuring network 
 
 WinToolkit runs from a local folder or service USB drive and includes the .NET runtime. Diagnostics, reports, network profiles and backups work offline. Checking for application updates requires internet access. System changes require the applicable privileges and confirmation.
 
-![WinToolkit dashboard preview from version 0.2.2](docs/images/dashboard.webp)
+![WinToolkit 0.7.1 dashboard in English with the dark theme](docs/images/dashboard.webp)
 
-*The screenshot shows the early 0.2.2 dashboard. The current version includes the modules listed below.*
+*WinToolkit 0.7.1 dashboard, English interface, dark theme.*
 
 ## Quick start
 
