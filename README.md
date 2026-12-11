@@ -2,7 +2,7 @@
 
 A portable Windows service toolkit for troubleshooting PCs, configuring network adapters and collecting diagnostic reports. Built for technicians and automation engineers working with Windows workstations, PLC connections and USB–serial adapters.
 
-**Version 0.7.1 · Windows 10 and 11 x64 · Polish and English · Light and dark themes**  
+**Version 0.7.2 · Windows 10 and 11 x64 · Polish and English · Light and dark themes**  
 **Created by tentypcic**
 
 [Download the latest release](https://github.com/tentypcic/WinToolkit/releases/latest) · [Report an issue](https://github.com/tentypcic/WinToolkit/issues) · [Project specification](docs/Projekt.md)
@@ -20,7 +20,7 @@ WinToolkit runs from a local folder or service USB drive and includes the .NET r
 3. For the English interface, click **English** in the upper-right corner. On the dashboard, choose **IP configuration** and locate the Ethernet adapter's IPv4 address and subnet mask.
 4. Choose **Export report** to keep a record of the configuration before making changes.
 
-Version 0.7.1 is unsigned. When opened from a download, Windows SmartScreen may show **Unknown publisher**.
+Version 0.7.2 is unsigned. When opened from a download, Windows SmartScreen may show **Unknown publisher**.
 
 ## Feature guide
 
@@ -143,7 +143,7 @@ Choose **Check for updates** to contact GitHub for the latest stable WinToolkit 
 
 When a newer version is downloaded, **Install and restart** asks for confirmation, verifies the ZIP again, checks the contained EXE version and stages it beside the application. A helper waits for WinToolkit to exit, preserves the old EXE in a uniquely named **.previous-…exe** file, places the new EXE at the original path and starts it. An immediate launch failure triggers restoration of the previous EXE. The application folder needs write access. You can also extract the downloaded ZIP into a new folder. The previous EXE backup remains available for manual recovery, and staging folders retain helper files and a result record.
 
-Updates use GitHub Releases, which persist beyond temporary Actions artifacts. The Windows workflow publishes a versioned ZIP and a SHA-256 sidecar after verification and the replacement integration check pass on main. Increase **Version** in **Directory.Build.props** for a new release. Existing releases are preserved. The first update-capable version is **0.7.1**; older executables receive this version through a one-time manual download.
+Updates use GitHub Releases, which persist beyond temporary Actions artifacts. The Windows workflow publishes a versioned ZIP and a SHA-256 sidecar after verification and the replacement integration check pass on main. Increase **Version** in **Directory.Build.props** for a new release. Existing releases are preserved. The first update-capable version is **0.7.2**; older executables receive this version through a one-time manual download.
 
 ### Activation and licensing
 
