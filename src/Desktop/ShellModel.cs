@@ -12,7 +12,6 @@ using WinToolkit.Infrastructure;
 namespace WinToolkit.Desktop;
 
 internal sealed record Choice(Operation Operation, string Title);
-internal sealed record HistoryRow(RunResult Result, string Summary);
 
 internal sealed partial class ShellModel : INotifyPropertyChanged
 {
@@ -44,7 +43,7 @@ internal sealed partial class ShellModel : INotifyPropertyChanged
             catch (Exception e) when (e is Win32Exception or InvalidOperationException) { SetStatus("Failed", " · " + e.Message); }
         });
         NetworkAction = new UiCommand(async p => await Guard(() => ProfileActionAsync((string)p!)), () => !IsBusy);
-        Navigate = new UiCommand(async p => { palette = false; section = (string)p!; Notify(); if (section == "History") await Guard(LoadHistory); if (section == "Profiles") await Guard(RefreshAdapters); }, () => !IsBusy);
+        Navigate = new UiCommand(async p => { palette = false; section = (string)p!; Notify(); if (section == "Profiles") await Guard(RefreshAdapters); }, () => !IsBusy);
         Theme = new UiCommand(_ => { light = !light; this.setTheme(light); });
         Language = new UiCommand(_ => { polish = !polish; RefreshChoices(); Notify(); });
         Quick = new UiCommand(async p => await Guard(() => Execute((string)p!)), () => !IsBusy);
@@ -52,7 +51,6 @@ internal sealed partial class ShellModel : INotifyPropertyChanged
         Cancel = new UiCommand(_ => RequestCancel(), () => active != null);
         Launch = new UiCommand(async p => await Guard(() => LaunchAsync((string)p!)), () => !IsBusy);
         Export = new UiCommand(async _ => await Guard(ExportAsync), () => !IsBusy && result != null);
-        OpenResult = new UiCommand(_ => { result = SelectedHistory!.Result; section = "Home"; SetStatus("Ready"); }, () => !IsBusy && SelectedHistory != null);
         InitializeServiceSearch();
         RefreshChoices();
     }
@@ -75,7 +73,6 @@ internal sealed partial class ShellModel : INotifyPropertyChanged
     public ICommand Cancel { get; }
     public ICommand Launch { get; }
     public ICommand Export { get; }
-    public ICommand OpenResult { get; }
     public string Section => section;
     public Visibility OutputVisible => result == null ? Visibility.Collapsed : Visibility.Visible;
     public string Heading => this[section];
@@ -85,12 +82,10 @@ internal sealed partial class ShellModel : INotifyPropertyChanged
     public Visibility HomeVisible => Visible("Home");
     public Visibility LibraryVisible => Visible("Library");
     public Visibility ShortcutsVisible => Visible("Shortcuts");
-    public Visibility HistoryVisible => Visible("History");
     public string OS => pc?.OS ?? "—";
     public string Cpu => pc?.Cpu ?? "—";
     public string Ram => pc?.Ram ?? "—";
     public string Disk => pc?.Disk ?? "—";
-    public string Privilege => pc == null ? "—" : this[pc.Elevated ? "Admin" : "User"];
     public string Search
     {
         get => search;
@@ -110,8 +105,6 @@ internal sealed partial class ShellModel : INotifyPropertyChanged
     public IEnumerable<ShortcutRow> BootRows => Rows(true);
     private IEnumerable<ShortcutRow> Rows(bool restart) => Shortcuts.Items.Where(x => !x.Settings && x.Restart == restart)
         .Select(x => new ShortcutRow(x.Id, x.Name.In(polish)));
-    public HistoryRow[] HistoryRows { get; private set; } = [];
-    public HistoryRow? SelectedHistory { get; set; }
     private void RefreshChoices()
     {
         var id = Selected?.Operation.Id;
@@ -167,12 +160,6 @@ internal sealed partial class ShellModel : INotifyPropertyChanged
         await store.SaveAsync(entry);
     }
 
-    private async Task LoadHistory()
-    {
-        var rows = await Task.Run(store.RecentAsync);
-        HistoryRows = rows.Select(r => new HistoryRow(r, $"{r.Started.ToLocalTime():g}   {r.Id}   [{r.ExitCode}]")).ToArray();
-        SelectedHistory = null;
-    }
     private async Task ExportAsync()
     {
         if (savePath() is not { } path) { SetStatus("Aborted"); return; }

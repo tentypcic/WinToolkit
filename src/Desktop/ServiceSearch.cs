@@ -1,5 +1,3 @@
-using System.IO;
-using System.Text.Json;
 using System.Windows;
 using System.Windows.Input;
 using WinToolkit.Application;
@@ -14,9 +12,6 @@ internal sealed record SearchAction(string Key, string Title, string Category, s
 
 internal sealed partial class ShellModel
 {
-    private readonly string favoriteFile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "WinToolkit", "favorites.json");
-    private HashSet<string> favorites = ["op/network.ip", "op/system.info", "page/Profiles", "page/Usb"];
     private string query = "";
     private bool palette;
     private UsbDevice[]? baseline;
@@ -32,8 +27,6 @@ internal sealed partial class ShellModel
     public string UsbBaselineTime { get; private set; } = "";
     public ICommand PerformAction { get; private set; } = null!;
     public ICommand UsbAction { get; private set; } = null!;
-    public ICommand PinAction { get; private set; } = null!;
-    public SearchAction[] FavoriteActions => Actions().Where(a => favorites.Contains(a.Key)).ToArray();
     public SearchAction[] SearchResults
     {
         get
@@ -61,7 +54,7 @@ internal sealed partial class ShellModel
             };
             yield return new("tool/" + s.Id,s.Name.In(polish),this[s.Settings ? "Maintenance" : "Shortcuts"],s.Name.Pl + " " + s.Name.En + " " + aliases);
         }
-        foreach (var page in new[]{"Home","Library","Maintenance","Shortcuts","Profiles","Usb","Hardware","Reports","Performance","Activation","Updates","History"})
+        foreach (var page in new[]{"Home","Library","Maintenance","Shortcuts","Profiles","Usb","Hardware","Reports","Performance","Activation","Updates"})
             yield return new("page/" + page,this[page],this["Page"],page == "Profiles" ? "IP IPv4 DNS DHCP adres zmiana switch profile PLC" : page == "Usb" ? "port COM RS485 sterownik driver" : page == "Updates" ? "aktualizacja wersja pobierz update version download release" : page == "Hardware" ? "bateria battery napięcie voltage temperatury temperature CPU GPU charger ładowanie sensor czujniki zasilacz" : page == "Activation" ? "licencja aktywacja klucz KMS OEM MAK Retail Windows Office license activation" : page == "Reports" ? "raport komputer sprzęt sterowniki programy report hardware drivers software" : page == "Performance" ? "CPU RAM benchmark test obciążenie wydajność statystyki performance" : page);
         foreach (var (id,key) in new[]{("backup","Backup"),("timer","Timer"),("abort","AbortTimer"),("key","Oem"),("savekey","SaveKey")})
             yield return new("service/" + id,this[key],this["Maintenance"], Strings.Text[key].Pl + " " + Strings.Text[key].En);
@@ -76,12 +69,6 @@ internal sealed partial class ShellModel
 
     private void InitializeServiceSearch()
     {
-        try
-        {
-            if (File.Exists(favoriteFile))
-                favorites = JsonSerializer.Deserialize<HashSet<string>>(File.ReadAllText(favoriteFile)) ?? favorites;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { SetStatus("Storage", " · " + ex.Message); }
         PerformAction = new UiCommand(p =>
         {
             if (p is not SearchAction a) return;
@@ -90,18 +77,6 @@ internal sealed partial class ShellModel
             var command = pair[0] switch { "op" => Quick, "tool" => Launch, "service" => ServiceAction, _ => Navigate };
             command.Execute(pair[1]);
         }, () => !IsBusy);
-        PinAction = new UiCommand(async p => await Guard(async () =>
-        {
-            if (p is not SearchAction a) return;
-            var next = new HashSet<string>(favorites);
-            if (!next.Add(a.Key)) next.Remove(a.Key);
-            Directory.CreateDirectory(Path.GetDirectoryName(favoriteFile)!);
-            var temp = favoriteFile + "." + Guid.NewGuid() + ".tmp";
-            try { await File.WriteAllTextAsync(temp,JsonSerializer.Serialize(next)); File.Move(temp,favoriteFile,true); }
-            finally { File.Delete(temp); }
-            favorites = next;
-            Notify(nameof(FavoriteActions));
-        }), () => !IsBusy);
         UsbAction = new UiCommand(async p => await Guard(async () =>
         {
             bool capture = (string?)p == "capture";

@@ -17,7 +17,7 @@ WinToolkit runs from a local folder or service USB drive and includes the .NET r
 
 1. Download the **win-x64 ZIP** from [Releases](https://github.com/tentypcic/WinToolkit/releases/latest), then extract it to a local drive or service USB stick.
 2. Run `WinToolkit.exe` as a standard user. The portable build includes the .NET runtime.
-3. For the English interface, click **English** in the upper-right corner. On the dashboard, choose **IP configuration** and locate the Ethernet adapter's IPv4 address and subnet mask.
+3. For the English interface, click **English** in the upper-right corner. Open **Command library**, select **IP configuration** and choose **Run operation** to inspect the Ethernet IPv4 address and subnet mask.
 4. Choose **Export report** to keep a record of the configuration before making changes.
 
 Version 0.8.0 is unsigned. When opened from a download, Windows SmartScreen may show **Unknown publisher**.
@@ -37,23 +37,20 @@ Version 0.8.0 is unsigned. When opened from a download, Windows SmartScreen may 
 | [Activation and licensing](#activation-and-licensing) | Inspect local Windows and classic Office activation status and save HTML or JSON. |
 | [Computer report](#computer-report) | Collect hardware, device drivers and installed programs, then save an offline HTML or JSON report. |
 | [Performance](#performance) | View live CPU and RAM usage and run short CPU and memory throughput checks. |
-| [Operation history](#operation-history) | Review command output, profile applications, verified backups and shutdown timer operations. |
 
 The header shows the application version, author and GitHub link. **Switch theme** toggles the light and dark themes. The language button switches between Polish and English for the current session. Output from Windows tools uses the operating system's language.
 
-### Find actions and favorites
+### Find actions
 
-Press **Ctrl+K** or choose **Find actions**. Search across commands, Windows shortcuts, maintenance actions and tabs. Try **IP**, **RS485** or **extensions**. Use **Down** and **Enter** to select a result, or **Esc** to close. Select a result and choose **Toggle favorite** to add it to or remove it from the dashboard. Favorites persist for the current Windows user. Actions keep their normal confirmation and privilege checks.
+Press **Ctrl+K** or choose **Find actions**. Search across commands, Windows shortcuts, maintenance actions and tabs. Try **IP**, **RS485** or **extensions**. Use **Down** and **Enter** to select a result, or **Esc** to close. Actions keep their normal confirmation and privilege checks.
 
 ### Dashboard
 
-Four cards show the Windows build and architecture, processor model, physical RAM and free space on the system drive. The privilege indicator tells you whether WinToolkit is running as a standard user or administrator.
+Four cards show the Windows build and architecture, processor model, physical RAM and free space on the system drive.
 
 | Action | Result |
 |---|---|
-| IP configuration | Runs IP configuration for all adapters. Use the Ethernet adapter's IPv4 address and subnet mask when troubleshooting a PLC connection. |
-| System information | Collects a system inventory and displays the output and exit code. |
-| Export report | Saves a JSON file with the selected result and separately labelled computer details from the export session. Available after running a command or reopening a result from history. |
+| Export report | Saves a JSON file with the selected result and separately labelled computer details from the export session. Available after running an operation in the current session. |
 | Cancel | Stops the running command. Any change already applied can remain in effect. |
 
 ### Command library
@@ -122,8 +119,8 @@ Each shortcut opens the corresponding Windows tool. Use that tool's own controls
 | Password status | Runs the local account report. A password requirement describes account policy. |
 | Password and sign-in options | Opens Windows settings for your own sign-in methods. To remove a local account password where policy permits, use **Password → Change**, enter the current password and leave the new password blank. |
 | Show Windows OEM key | After confirmation, reads the firmware key and displays it in a separate dialog. A digitally activated installation can have no firmware key. |
-| Back up OEM key | After confirmation, saves the full key to a new plain-text file at the chosen location. Keep this file private. Key values are excluded from WinToolkit history and JSON reports. |
-| Back up folder to ZIP | Choose a source folder, a new archive outside that folder, then confirm. WinToolkit reads back every archived file and compares SHA-256 with the bytes read from the source before publishing the ZIP. History records the destination, file count, skipped links and verification outcome. The ZIP includes files, subfolders and empty folders. Links and junctions are skipped and counted. To restore, extract the ZIP to the desired location. |
+| Back up OEM key | After confirmation, saves the full key to a new plain-text file at the chosen location. Keep this file private. Key values are excluded from WinToolkit operation logs and JSON reports. |
+| Back up folder to ZIP | Choose a source folder, a new archive outside that folder, then confirm. WinToolkit reads back every archived file and compares SHA-256 with the bytes read from the source before publishing the ZIP. The local operation log records the destination, file count, skipped links and verification outcome. The ZIP includes files, subfolders and empty folders. Links and junctions are skipped and counted. To restore, extract the ZIP to the desired location. |
 | Cancel | Stops an active folder backup. WinToolkit publishes the final archive only after the backup completes. |
 
 ### Network profiles
@@ -176,16 +173,13 @@ A source failure is shown beside that section and retained in both export format
 
 CPU and physical RAM usage refresh every two seconds while this tab is open. The tab also shows Windows uptime and WinToolkit working-set memory. The first CPU sample is unavailable while the baseline is established. CPU usage is unavailable on machines exposing more than 64 logical processors.
 
-**CPU test** hashes 1 MiB buffers with SHA-256 for about five seconds using up to four workers. **Memory test** repeatedly copies a 32 MiB buffer for about five seconds and verifies the last copy. These actions increase system load. **Cancel** stops an active test without publishing a score. A successful result records the workload, duration, worker count and MiB/s. The last 20 successful tests stay in memory for the session, and each completed test is recorded in operation history. **Save test results** writes JSON with those results, the latest live sample, computer name and application version.
+**CPU test** hashes 1 MiB buffers with SHA-256 for about five seconds using up to four workers. **Memory test** repeatedly copies a 32 MiB buffer for about five seconds and verifies the last copy. These actions increase system load. **Cancel** stops an active test without publishing a score. A successful result records the workload, duration, worker count and MiB/s. The last 20 successful tests stay in memory for the session, and each completed test is recorded in the local operation log. **Save test results** writes JSON with those results, the latest live sample, computer name and application version.
 
 Use the same workload to compare results under similar background load. Buffer copying is influenced by CPU caches and the runtime. These brief checks cover throughput, while sustained stability, disk health and temperatures require diagnostic tools.
 
-### Operation history
+### Local operation logs
 
-Open the tab to load up to 50 recent saved results, including profile applications, shutdown timer changes and folder backups. Each entry shows its time, operation ID and exit code. Select an entry and choose **Open result** to review its original output on the dashboard. You can export that result without rerunning the command.
-
-History files stay on the serviced computer under `%LOCALAPPDATA%\WinToolkit\History`. Older files remain on disk until removed manually. The history covers completed command-library operations, including their dashboard and maintenance shortcuts. Opening a native settings panel does not add an operation-history entry.
-
+Completed command operations, profile applications, verified backups, shutdown timer changes and performance checks write local JSON records under `%LOCALAPPDATA%\WinToolkit\History`. Each record contains its time, operation ID, duration, exit code and output. Diagnostic reports can be exported from the current session.
 
 ## Common service tasks
 
@@ -195,7 +189,6 @@ History files stay on the serviced computer under `%LOCALAPPDATA%\WinToolkit\His
 | Inspect a drive connected through a USB adapter | **Windows shortcuts → Disk Management**. Identify the drive by capacity, then check its partitions and assigned drive letters. |
 | Find the COM port of a USB–RS485 adapter | **USB and COM ports → Capture devices** before plugging in, then **Compare**. |
 | Open the classic Control Panel | **Windows shortcuts → Control Panel**. |
-| Reopen a previous diagnostic result | In **Operation history**, select an entry and choose **Open result**. |
 
 ## Architecture
 

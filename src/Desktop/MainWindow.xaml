@@ -23,7 +23,6 @@
    <Button Content="{Binding [Reports]}" Command="{Binding Navigate}" CommandParameter="Reports"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding Section}" Value="Reports"><Setter Property="FontWeight" Value="Bold"/><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter Property="BorderThickness" Value="3,0,0,0"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
    <Button Content="{Binding [Performance]}" Command="{Binding Navigate}" CommandParameter="Performance"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding Section}" Value="Performance"><Setter Property="FontWeight" Value="Bold"/><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter Property="BorderThickness" Value="3,0,0,0"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
    <Button Content="{Binding [Updates]}" Command="{Binding Navigate}" CommandParameter="Updates"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding Section}" Value="Updates"><Setter Property="FontWeight" Value="Bold"/><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter Property="BorderThickness" Value="3,0,0,0"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
-   <Button Content="{Binding [History]}" Command="{Binding Navigate}" CommandParameter="History"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding Section}" Value="History"><Setter Property="FontWeight" Value="Bold"/><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter Property="BorderThickness" Value="3,0,0,0"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
   </StackPanel></ScrollViewer>
   <DockPanel>
    <TextBlock DockPanel.Dock="Top" Text="{Binding Heading}" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,10"/>
@@ -36,9 +35,6 @@
       <Border Style="{StaticResource Tile}"><StackPanel><TextBlock Text="RAM"/><TextBlock Text="{Binding Ram}" FontWeight="Bold"/></StackPanel></Border>
       <Border Style="{StaticResource Tile}"><StackPanel><TextBlock Text="{Binding [Free]}"/><TextBlock Text="{Binding Disk}" FontWeight="Bold"/></StackPanel></Border>
      </UniformGrid>
-     <TextBlock DockPanel.Dock="Top" Text="{Binding Privilege}" Margin="0,4"/>
-     <TextBlock DockPanel.Dock="Top" Text="{Binding [Favorites]}" FontSize="17" Margin="0,8,0,4"/>
-     <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding FavoriteActions}" MaxHeight="110"><ItemsControl.Template><ControlTemplate TargetType="ItemsControl"><ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsPresenter/></ScrollViewer></ControlTemplate></ItemsControl.Template><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate><Button Content="{Binding Title}" Command="{Binding DataContext.PerformAction,RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
      <WrapPanel DockPanel.Dock="Top"><Button Content="{Binding [Save]}" Command="{Binding Export}"/><Button Content="{Binding [Cancel]}" Command="{Binding Cancel}"/></WrapPanel>
      <TextBox Visibility="{Binding OutputVisible}" Text="{Binding Output,Mode=OneWay}" IsReadOnly="True" Margin="0,8,0,0" Padding="12" FontFamily="Consolas" Background="{DynamicResource Card}" Foreground="{DynamicResource Ink}" BorderThickness="0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"/>
     </DockPanel>
@@ -69,14 +65,12 @@
       </ItemsControl>
       <TextBlock Text="{Binding [ExplorerSection]}" FontSize="18" Margin="0,14,0,6"/>
       <Button HorizontalAlignment="Left" Content="{Binding [FolderView]}" Command="{Binding Launch}" CommandParameter="folder-view"/>
-      <TextBlock Text="{Binding [FolderViewHint]}" Margin="0,4"/>
       <TextBlock Text="{Binding [Timer]}" FontSize="18" Margin="0,14,0,6"/>
       <WrapPanel><TextBlock Text="{Binding [Minutes]}" VerticalAlignment="Center"/><TextBox Text="{Binding DelayMinutes,UpdateSourceTrigger=PropertyChanged}" Width="65" Padding="4" Margin="8,2"/>
        <Button Content="{Binding [Timer]}" Command="{Binding ServiceAction}" CommandParameter="timer"/><Button Content="{Binding [AbortTimer]}" Command="{Binding ServiceAction}" CommandParameter="abort"/></WrapPanel>
       <TextBlock Text="{Binding [Accounts]}" FontSize="18" Margin="0,14,0,6"/>
       <WrapPanel><Button Content="{Binding [Admins]}" Command="{Binding Quick}" CommandParameter="identity.admins"/><Button Content="{Binding [Passwords]}" Command="{Binding Quick}" CommandParameter="identity.passwords"/>
        <Button Content="{Binding [Signin]}" Command="{Binding Launch}" CommandParameter="signin"/></WrapPanel>
-      <TextBlock Text="{Binding [AccountHint]}" Margin="0,4"/>
       <TextBlock Text="{Binding [BackupTitle]}" FontSize="18" Margin="0,14,0,6"/>
       <WrapPanel><Button Content="{Binding [Oem]}" Command="{Binding ServiceAction}" CommandParameter="key"/><Button Content="{Binding [SaveKey]}" Command="{Binding ServiceAction}" CommandParameter="savekey"/>
        <Button Content="{Binding [Backup]}" Command="{Binding ServiceAction}" CommandParameter="backup"/><Button Content="{Binding [Cancel]}" Command="{Binding Cancel}"/></WrapPanel>
@@ -147,7 +141,7 @@
      <TextBlock DockPanel.Dock="Top" Text="{Binding [ReportHelp]}" Margin="0,0,0,12"/>
      <StackPanel DockPanel.Dock="Top" IsEnabled="{Binding CanEditReport}">
       <TextBlock Text="{Binding [ReportScope]}" FontWeight="SemiBold"/>
-      <WrapPanel Margin="0,8"><CheckBox Foreground="{DynamicResource Ink}" Content="{Binding [Hardware]}" IsChecked="{Binding IncludeHardware}" Margin="0,0,18,0"/><CheckBox Foreground="{DynamicResource Ink}" Content="{Binding [Drivers]}" IsChecked="{Binding IncludeDrivers}" Margin="0,0,18,0"/><CheckBox Foreground="{DynamicResource Ink}" Content="{Binding [Programs]}" IsChecked="{Binding IncludePrograms}"/></WrapPanel>
+      <WrapPanel Margin="0,8"><CheckBox Foreground="{DynamicResource Ink}" Content="{Binding [ReportHardware]}" IsChecked="{Binding IncludeHardware}" Margin="0,0,18,0"/><CheckBox Foreground="{DynamicResource Ink}" Content="{Binding [Drivers]}" IsChecked="{Binding IncludeDrivers}" Margin="0,0,18,0"/><CheckBox Foreground="{DynamicResource Ink}" Content="{Binding [Programs]}" IsChecked="{Binding IncludePrograms}"/></WrapPanel>
      </StackPanel>
      <WrapPanel DockPanel.Dock="Top"><Button Content="{Binding [CollectReport]}" Command="{Binding CollectReport}"/><Button Content="{Binding [SaveComputerReport]}" Command="{Binding SaveComputerReport}"/><Button Content="{Binding [Cancel]}" Command="{Binding Cancel}"/></WrapPanel>
      <TextBox Text="{Binding ReportPreview,Mode=OneWay}" IsReadOnly="True" Padding="12" Margin="0,10,0,0" VerticalScrollBarVisibility="Auto"/>
@@ -159,13 +153,9 @@
      <WrapPanel><Button Content="{Binding [CpuTest]}" Command="{Binding Benchmark}" CommandParameter="cpu"/><Button Content="{Binding [MemoryTest]}" Command="{Binding Benchmark}" CommandParameter="memory"/><Button Content="{Binding [Cancel]}" Command="{Binding Cancel}"/><Button Content="{Binding [SaveBenchmarks]}" Command="{Binding SaveBenchmarks}"/></WrapPanel>
      <TextBox Text="{Binding BenchmarkOutput,Mode=OneWay}" IsReadOnly="True" Padding="12" Margin="0,10,0,0" MinHeight="160" MaxHeight="330" VerticalScrollBarVisibility="Auto"/>
     </StackPanel></ScrollViewer>
-    <DockPanel Visibility="{Binding HistoryVisible}">
-     <Button DockPanel.Dock="Bottom" Content="{Binding [Open]}" Command="{Binding OpenResult}"/>
-     <ListBox ItemsSource="{Binding HistoryRows}" DisplayMemberPath="Summary" SelectedItem="{Binding SelectedHistory}"/>
-    </DockPanel>
     <Border Visibility="{Binding PaletteVisible}" Background="{DynamicResource Ground}" Padding="12" KeyboardNavigation.TabNavigation="Cycle">
      <DockPanel><DockPanel DockPanel.Dock="Top"><Button DockPanel.Dock="Right" Content="{Binding [Close]}" Click="CloseSearch"/><TextBox x:Name="PaletteQuery" KeyUp="SelectFirstMatch" AutomationProperties.Name="{Binding [Find]}" Text="{Binding Query,UpdateSourceTrigger=PropertyChanged}" Padding="6" Margin="0,2,8,2"/></DockPanel>
-      <WrapPanel DockPanel.Dock="Bottom"><Button Content="{Binding [OpenAction]}" Command="{Binding PerformAction}" CommandParameter="{Binding SelectedItem,ElementName=PaletteRows}"/><Button Content="{Binding [Pin]}" Command="{Binding PinAction}" CommandParameter="{Binding SelectedItem,ElementName=PaletteRows}"/></WrapPanel>
+      <WrapPanel DockPanel.Dock="Bottom"><Button Content="{Binding [OpenAction]}" Command="{Binding PerformAction}" CommandParameter="{Binding SelectedItem,ElementName=PaletteRows}"/></WrapPanel>
       <TextBlock DockPanel.Dock="Top" Visibility="{Binding NoMatches}" Text="{Binding [NoMatches]}" Margin="0,8"/>
       <ListBox x:Name="PaletteRows" ItemsSource="{Binding SearchResults}" DisplayMemberPath="Caption" MouseDoubleClick="RunSearchResult"><ListBox.ItemContainerStyle><Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}"><Setter Property="AutomationProperties.Name" Value="{Binding Caption}"/></Style></ListBox.ItemContainerStyle></ListBox></DockPanel>
     </Border>

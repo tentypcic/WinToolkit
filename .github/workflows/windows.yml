@@ -96,6 +96,10 @@ jobs:
             }
             if (!$hardwareRead) { throw 'Battery and sensor snapshot did not complete from its normal UI entry point' }
             if (!(Find-Button 'Historia baterii Windows')) { throw 'Native battery history action is missing' }
+            (Find-Button 'Pulpit').GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+            foreach ($removed in 'Historia operacji','Ulubione działania','Dodaj lub usuń z ulubionych','Uprawnienia użytkownika') {
+              if (Find-Button $removed) { throw "Removed dashboard/navigation element remains: $removed" }
+            }
             $shortcuts = Find-Button 'Skróty Windows'
             if (!$shortcuts) { throw "Shortcuts navigation is missing" }
             $shortcuts.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
