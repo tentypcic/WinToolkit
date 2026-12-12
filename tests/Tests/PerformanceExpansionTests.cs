@@ -29,6 +29,7 @@ public sealed class PerformanceExpansionTests
     {
         var report = Report();
         Assert.False(PerformanceComparison.Compatible(report,report with { Hardware = "other" }));
+        Assert.False(PerformanceComparison.Compatible(report with { Hardware = "unavailable" },report with { Hardware = "unavailable" }));
         Assert.False(PerformanceComparison.Compatible(report,report with { Computer = "other" }));
         Assert.NotEqual(Example().ComparisonKey,(Example() with { Method = "method/v2" }).ComparisonKey);
         Assert.Null(PerformanceComparison.Change(new("throughput",30,"MiB/s"),new("throughput",10,"ms")));
@@ -171,6 +172,26 @@ public sealed class PerformanceExpansionTests
         await Assert.ThrowsAsync<ArgumentException>(() => LanBenchmarks.RunAsync("8.8.8.8",5201,LanBenchmarks.NewKey(),4,default));
         await Assert.ThrowsAsync<ArgumentException>(() => LanBenchmarks.RunAsync("127.0.0.1",5201,LanBenchmarks.NewKey(),128,default));
         await Assert.ThrowsAsync<ArgumentException>(() => LanBenchmarks.ServeAsync(IPAddress.Parse("8.8.8.8"),5201,LanBenchmarks.NewKey(),default));
+    }
+
+    [Fact]
+    public async Task PerformanceFilesRoundTripAndInvalidExportsPreserveExistingData()
+    {
+        var folder = Directory.CreateTempSubdirectory("WinToolkit-report-test-");
+        try
+        {
+            string path = Path.Combine(folder.FullName,"performance.json");
+            await PerformanceReports.SaveAsync(Report(),path,false);
+            string before = await File.ReadAllTextAsync(path);
+            var restored = await PerformanceReports.LoadAsync(path,default);
+            Assert.Equal(12,restored.Runs[0].Measurements[0].Value);
+            await Assert.ThrowsAsync<InvalidDataException>(() => PerformanceReports.SaveAsync(Report() with { Runs = [] },path,false));
+            Assert.Equal(before,await File.ReadAllTextAsync(path));
+            await PerformanceReports.SaveAsync(restored,Path.Combine(folder.FullName,"performance.html"),true);
+            Assert.Contains("<svg",await File.ReadAllTextAsync(Path.Combine(folder.FullName,"performance.html")));
+            Assert.Empty(folder.EnumerateFiles("*.tmp"));
+        }
+        finally { folder.Delete(true); }
     }
 
 }

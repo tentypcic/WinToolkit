@@ -65,6 +65,7 @@ internal sealed partial class ShellModel
     public string MonitorRange => monitorPoints.Count < 2 ? this["MonitorWarmup"] : $"{monitorPoints[0].Captured.ToLocalTime():T} – {monitorPoints[^1].Captured.ToLocalTime():T} · {this["SampleInterval"]}";
     public string PerformanceState => this[performanceState]+performanceExtra;
     public double PerformanceProgress => performanceProgress;
+    public bool PerformanceIndeterminate => IsBusy && (performanceState is "LoadingServers" or "LanListening");
     public string MultiCpuLabel => string.Format(this["CpuMulti"],Math.Min(Environment.ProcessorCount,16));
     public PerformanceRun[] PerformanceRuns => performanceRuns.AsEnumerable().Reverse().ToArray();
     public PerformanceRun? SelectedPerformanceRun { get => selectedRun; set { selectedRun = value; resultSeries = null; Notify(); } }
@@ -117,7 +118,8 @@ internal sealed partial class ShellModel
         },() => !IsBusy);
         LoadSpeedServers = new UiCommand(async _ => await Guard(async () =>
         {
-            using var cancel = new CancellationTokenSource(TimeSpan.FromSeconds(30)); active = cancel; Notify();
+            using var cancel = new CancellationTokenSource(TimeSpan.FromSeconds(30)); active = cancel; performanceProgress = 0;
+            SetPerformanceState("LoadingServers"); Notify();
             try
             {
                 using var client = InternetBenchmarks.CreateClient();
@@ -125,6 +127,7 @@ internal sealed partial class ShellModel
                 SpeedServer = SpeedServers.FirstOrDefault();
                 SetPerformanceState(SpeedServers.Length == 0 ? "NoSpeedServers" : "ServersLoaded");
             }
+            catch (Exception error) { SetPerformanceState("PerformanceFailed"," · "+error.Message); throw; }
             finally { active = null; Notify(); }
         }),() => !IsBusy);
         RunInternetBenchmark = new UiCommand(async _ =>
@@ -154,7 +157,7 @@ internal sealed partial class ShellModel
             await Guard(async () =>
             {
                 using var cancel = new CancellationTokenSource(); active = cancel;
-                LanServerCode = LanBenchmarks.NewKey(); Notify();
+                LanServerCode = LanBenchmarks.NewKey(); performanceProgress = 0; Notify();
                 try { SetPerformanceState("LanListening"); await LanBenchmarks.ServeAsync(address,port,LanServerCode,cancel.Token); SetPerformanceState("LanStopped"); }
                 catch (OperationCanceledException) { SetPerformanceState("LanStopped"); throw; }
                 catch (Exception error) { SetPerformanceState("PerformanceFailed"," · "+error.Message); throw; }
@@ -177,9 +180,11 @@ internal sealed partial class ShellModel
             if (!PerformanceComparison.Compatible(CurrentPerformanceReport(),report)) { SetPerformanceState("ReferenceMismatch"); return; }
             reference = report; Notify();
         }),() => !IsBusy);
-        UsePerformanceReference = new UiCommand(_ => { reference = CurrentPerformanceReport() with { Runs = [selectedRun!] }; Notify(); },() => !IsBusy && selectedRun != null);
+        UsePerformanceReference = new UiCommand(_ => { reference = CurrentPerformanceReport() with { Runs = [selectedRun!] }; Notify(); },() => !IsBusy && selectedRun != null && HardwareFingerprint != "unavailable");
     }
-    private PerformanceReport CurrentPerformanceReport() => new(2,Environment.MachineName,$"{pc?.OS} | {pc?.Cpu} | {pc?.Ram} | {System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription}",ProductTitle,DateTimeOffset.UtcNow,performanceRuns.ToArray())
+    private string HardwareFingerprint => pc == null || pc.Cpu == "—" || pc.Ram == "—" ? "unavailable" :
+        $"{pc.OS} | {pc.Cpu} | {pc.Ram} | {System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription}";
+    private PerformanceReport CurrentPerformanceReport() => new(2,Environment.MachineName,HardwareFingerprint,ProductTitle,DateTimeOffset.UtcNow,performanceRuns.ToArray())
     { Reference = reference?.Runs ?? [], Monitoring = monitorPoints.ToArray(), Adapter = monitorAdapter?.Name };
     private async Task RunPerformance(Func<CancellationToken,Task<PerformanceRun>> work)
     {
@@ -211,7 +216,7 @@ internal sealed partial class ShellModel
         performanceExtra = $" · {phase}"+(p.Value is { } value ? $" · {value:N1} {p.Unit}" : "");
         Notify(nameof(PerformanceProgress)); Notify(nameof(PerformanceState));
     });
-    private void SetPerformanceState(string key,string extra = "") { performanceState = key; performanceExtra = extra; Notify(nameof(PerformanceState)); }
+    private void SetPerformanceState(string key,string extra = "") { performanceState = key; performanceExtra = extra; Notify(nameof(PerformanceState)); Notify(nameof(PerformanceIndeterminate)); }
     private async Task RefreshPerformanceDevices()
     {
         try

@@ -593,7 +593,7 @@
             <Button DockPanel.Dock="Right" Content="{Binding [Cancel]}" Command="{Binding Cancel}"/>
             <TextBlock Text="{Binding PerformanceState}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
           </DockPanel>
-          <ProgressBar DockPanel.Dock="Top" Value="{Binding PerformanceProgress,Mode=OneWay}" Height="4" Margin="0,0,0,12" Maximum="100"/>
+          <ProgressBar DockPanel.Dock="Top" Value="{Binding PerformanceProgress,Mode=OneWay}" Height="4" Margin="0,0,0,12" Maximum="100" IsIndeterminate="{Binding PerformanceIndeterminate,Mode=OneWay}"/>
           <TabControl SelectedIndex="{Binding PerformanceTab}" AutomationProperties.AutomationId="PerformanceTabs">
             <TabItem Header="{Binding [MonitorTab]}">
               <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -659,6 +659,7 @@
                 <StackPanel>
                   <Border Style="{StaticResource SectionCard}">
                     <StackPanel>
+                      <TextBlock Text="{Binding [ComputeSummary]}" Foreground="{DynamicResource Muted}" Margin="0,0,0,12" FontSize="13"/>
                       <WrapPanel>
                         <Button Content="{Binding [CpuSingle]}" Command="{Binding Benchmark}" CommandParameter="single"/>
                         <Button Content="{Binding MultiCpuLabel}" Command="{Binding Benchmark}" CommandParameter="cpu"/>
@@ -677,6 +678,7 @@
                 <StackPanel>
                   <Border Style="{StaticResource SectionCard}">
                     <StackPanel>
+                      <TextBlock Text="{Binding [DiskSummary]}" Foreground="{DynamicResource Muted}" Margin="0,0,0,12" FontSize="13"/>
                       <TextBlock Text="{Binding [DiskTestFolder]}"/>
                       <TextBox Text="{Binding DiskFolder,UpdateSourceTrigger=PropertyChanged}" Margin="0,5,0,10" IsEnabled="{Binding CanEditPerformance}"/>
                       <WrapPanel>
@@ -702,6 +704,7 @@
                   </Border>
                   <Border Style="{StaticResource SectionCard}">
                     <StackPanel>
+                      <TextBlock Text="{Binding [InternetSummary]}" Foreground="{DynamicResource Muted}" Margin="0,0,0,12" FontSize="13"/>
                       <TextBlock Text="{Binding [InternetSection]}" FontSize="18" FontWeight="SemiBold"/>
                       <ComboBox Style="{StaticResource AdapterSelector}" ItemsSource="{Binding SpeedServers}" SelectedItem="{Binding SpeedServer}" DisplayMemberPath="Caption" IsEnabled="{Binding CanEditPerformance}" AutomationProperties.AutomationId="SpeedServer" Margin="0,0,0,8"/>
                       <WrapPanel>
@@ -715,6 +718,7 @@
                   </Border>
                   <Border Style="{StaticResource SectionCard}">
                     <StackPanel>
+                      <TextBlock Text="{Binding [LanSummary]}" Foreground="{DynamicResource Muted}" Margin="0,0,0,12" FontSize="13"/>
                       <TextBlock Text="{Binding [LanSection]}" FontSize="18" FontWeight="SemiBold"/>
                       <StackPanel IsEnabled="{Binding CanEditPerformance}">
                         <TextBlock Text="{Binding [LanHostLabel]}"/>

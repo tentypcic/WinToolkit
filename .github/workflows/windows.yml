@@ -89,12 +89,15 @@ jobs:
             if (!$confirm) { throw 'Disk test did not require confirmation' }
             $decline = $null
             foreach ($caption in 'No','Nie') {
-              $condition = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty,$caption)
+              $condition = [Windows.Automation.AndCondition]::new(
+                [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty,$caption),
+                [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::Button))
               $decline = $confirm.FindFirst([Windows.Automation.TreeScope]::Descendants,$condition)
               if ($decline) { break }
             }
             if (!$decline) { throw 'Cannot decline disk test confirmation' }
             $decline.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+            Start-Sleep -Milliseconds 200
             (Find-Button 'CPU i RAM').GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
             Start-Sleep -Milliseconds 200
             (Find-Button 'Test pamięci · 5 s').GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()

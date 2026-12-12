@@ -29,6 +29,6 @@ public static class PerformanceComparison
     }
 
     public static bool Compatible(PerformanceReport current, PerformanceReport previous) =>
-        current.SchemaVersion == 2 && previous.SchemaVersion == 2 &&
+        current.SchemaVersion == 2 && previous.SchemaVersion == 2 && current.Hardware != "unavailable" && previous.Hardware != "unavailable" &&
         current.Computer == previous.Computer && current.Hardware == previous.Hardware;
 }

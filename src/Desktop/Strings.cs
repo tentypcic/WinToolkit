@@ -5,6 +5,11 @@ internal static class Strings
 {
     internal static readonly Dictionary<string, Label> Text = new()
     {
+        ["LoadingServers"] = new("Pobieranie listy serwerów…", "Loading server directory…"),
+        ["ComputeSummary"] = new("CPU: SHA-256 · 1 MiB na wątek. Pamięć: kopiowanie 32 MiB. Czas testu: 5 s.", "CPU: SHA-256 · 1 MiB per worker. Memory: 32 MiB copy. Test duration: 5 s."),
+        ["DiskSummary"] = new("1 MiB sekwencyjnie · 4 KiB losowo · QD1 · nowy plik testowy 256 MiB", "1 MiB sequential · 4 KiB random · QD1 · new 256 MiB test file"),
+        ["InternetSummary"] = new("Pobieranie, wysyłanie i opóźnienie HTTP do wybranego serwera. Trasa według ustawień Windows.", "Download, upload and HTTP latency to the chosen server. Windows routing applies."),
+        ["LanSummary"] = new("Potrzebne są dwa komputery z WinToolkit i tymczasowy kod sesji z serwera.", "Use two computers running WinToolkit and the server's temporary session code."),
         ["ExportSelected"] = new("Eksportuj tylko wybrany wynik", "Export only the selected result"),
         ["MeasurementHelp"] = new("Jak działa pomiar?", "How does this measurement work?"),
         ["ReadWriteLegend"] = new("Odczyt / zapis", "Read / write"),

@@ -96,7 +96,7 @@ public static class PerformanceReports
             {
                 var baseline = previous?.Measurements.FirstOrDefault(m => m.Id == metric.Id);
                 double? delta = baseline == null ? null : PerformanceComparison.Change(metric,baseline);
-                string comparison = baseline == null ? "—" : $"{baseline.Value:N2} {E(baseline.Unit)} · {delta:+0.0;-0.0;0.0}%";
+                string comparison = baseline == null ? "—" : $"{baseline.Value:N2} {E(baseline.Unit)} · " + (delta is { } change ? $"{change:+0.0;-0.0;0.0}%" : "—");
                 html.Append($"<tr><td>{E(Metric(metric.Id,polish))}</td><td>{metric.Value:N2} {E(metric.Unit)}</td><td>{comparison}</td></tr>");
             }
             html.Append("</table>");
