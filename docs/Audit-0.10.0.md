@@ -7,6 +7,7 @@ Review covers Domain/Application contracts, the Windows infrastructure layer, WP
 ## Findings corrected during this implementation
 
 - New tab-control templates now expose `PART_SelectedContentHost`, restoring access to selected-page controls for UI Automation and assistive tooling.
+- Operation confirmations use one themed WPF dialog with explicit automation identifiers, a default decline action, cancellation on Escape/close and no implicit approval. The operation body and title remain visible before permission is granted.
 - Selected tab headers no longer pass bold font weight into entire page contents. Monitoring cards were reduced in height; detailed explanations are expandable, keeping actions visible earlier in the page.
 - Progress callbacks are created on the WPF dispatcher context and ignore stale/cancelled generations. Background measurements do not update view properties directly.
 - CPU workers warm independently and start from a synchronized gate on dedicated workers. Thread-pool ramp-up is not counted as benchmark work. Legacy benchmark API wrappers use the same engine instead of duplicated algorithms.

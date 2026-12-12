@@ -5,6 +5,7 @@ internal static class Strings
 {
     internal static readonly Dictionary<string, Label> Text = new()
     {
+        ["ConfirmProceed"] = new("Wykonaj", "Proceed"),
         ["LoadingServers"] = new("Pobieranie listy serwerów…", "Loading server directory…"),
         ["ComputeSummary"] = new("CPU: SHA-256 · 1 MiB na wątek. Pamięć: kopiowanie 32 MiB. Czas testu: 5 s.", "CPU: SHA-256 · 1 MiB per worker. Memory: 32 MiB copy. Test duration: 5 s."),
         ["DiskSummary"] = new("1 MiB sekwencyjnie · 4 KiB losowo · QD1 · nowy plik testowy 256 MiB", "1 MiB sequential · 4 KiB random · QD1 · new 256 MiB test file"),

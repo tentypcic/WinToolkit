@@ -16,7 +16,7 @@ public partial class MainWindow : Window
         Height = Math.Min(Height, SystemParameters.WorkArea.Height);
         model = new(new OperationService(new WindowsRunner()),
             new HistoryStore(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WinToolkit", "History")),
-            (body, title) => MessageBox.Show(this, body, title, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes,
+            ShowConfirmation,
             () => { var d = new SaveFileDialog { Filter = "JSON (*.json)|*.json", FileName = "WinToolkit-report.json" }; return d.ShowDialog(this) == true ? d.FileName : null; },
             SetTheme, new MaintenanceDialogs(
                 title => { var d = new OpenFolderDialog { Title = title }; return d.ShowDialog(this) == true ? d.FolderName : null; },
@@ -72,6 +72,9 @@ public partial class MainWindow : Window
         Loaded += async (_, _) => await model.InitializeAsync();
         Closing += (_, e) => { if (model.IsBusy) { model.RequestCancel(); e.Cancel = true; } };
     }
+
+    private bool ShowConfirmation(string body,string title) =>
+        ConfirmationDialog.Ask(this,body,title,model["ConfirmProceed"],model["Cancel"]);
 
     private void OpenSearch(object sender, RoutedEventArgs e)
     {

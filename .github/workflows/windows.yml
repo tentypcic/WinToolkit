@@ -83,18 +83,12 @@ jobs:
             $confirm = $null
             for ($i=0; $i -lt 40 -and !$confirm; $i++) {
               Start-Sleep -Milliseconds 100
-              $condition = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty,'Potwierdź zmianę')
+              $condition = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,'OperationConfirmation')
               $confirm = [Windows.Automation.AutomationElement]::RootElement.FindFirst([Windows.Automation.TreeScope]::Descendants,$condition)
             }
             if (!$confirm) { throw 'Disk test did not require confirmation' }
-            $decline = $null
-            foreach ($caption in 'No','Nie') {
-              $condition = [Windows.Automation.AndCondition]::new(
-                [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty,$caption),
-                [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::Button))
-              $decline = $confirm.FindFirst([Windows.Automation.TreeScope]::Descendants,$condition)
-              if ($decline) { break }
-            }
+            $condition = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,'ConfirmDecline')
+            $decline = $confirm.FindFirst([Windows.Automation.TreeScope]::Descendants,$condition)
             if (!$decline) { throw 'Cannot decline disk test confirmation' }
             $decline.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
             Start-Sleep -Milliseconds 200
