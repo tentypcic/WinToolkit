@@ -65,6 +65,8 @@ jobs:
             }
             if (!$saved) { throw 'Computer report did not collect from its normal UI entry point' }
             (Find-Button 'Wydajność').GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+            (Find-Button 'CPU i RAM').GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
+            Start-Sleep -Milliseconds 250
             (Find-Button 'Test pamięci · 5 s').GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
             $tested = $false
             for ($i = 0; $i -lt 40; $i++) {

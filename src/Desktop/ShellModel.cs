@@ -58,6 +58,7 @@ internal sealed partial class ShellModel : INotifyPropertyChanged
         Launch = new UiCommand(async p => await Guard(() => LaunchAsync((string)p!)), () => !IsBusy);
         Export = new UiCommand(async _ => await Guard(ExportAsync), () => !IsBusy && result != null);
         InitializeServiceSearch();
+        InitializePerformance();
         RefreshChoices();
     }
 

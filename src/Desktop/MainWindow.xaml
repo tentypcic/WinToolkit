@@ -588,35 +588,185 @@
           </Border>
           <TextBox Text="{Binding ReportPreview,Mode=OneWay}" IsReadOnly="True" Padding="12" Margin="0,10,0,0" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="13" TextWrapping="Wrap"/>
         </DockPanel>
-        <ScrollViewer Visibility="{Binding PerformanceVisible}" VerticalScrollBarVisibility="Auto">
-          <StackPanel>
-            <TextBlock Text="{Binding [PerformanceHelp]}" Margin="0,0,0,12" Foreground="{DynamicResource Muted}" FontSize="13"/>
-            <UniformGrid Columns="2">
-              <Border Style="{StaticResource Tile}">
+        <DockPanel xmlns:local="clr-namespace:WinToolkit.Desktop" Visibility="{Binding PerformanceVisible}">
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <Button DockPanel.Dock="Right" Content="{Binding [Cancel]}" Command="{Binding Cancel}"/>
+            <TextBlock Text="{Binding PerformanceState}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
+          </DockPanel>
+          <ProgressBar DockPanel.Dock="Top" Value="{Binding PerformanceProgress,Mode=OneWay}" Height="4" Margin="0,0,0,12" Maximum="100"/>
+          <TabControl SelectedIndex="{Binding PerformanceTab}" AutomationProperties.AutomationId="PerformanceTabs">
+            <TabItem Header="{Binding [MonitorTab]}">
+              <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel>
-                  <TextBlock Text="CPU"/>
-                  <TextBlock Text="{Binding CpuLive}" FontSize="22" FontWeight="SemiBold"/>
-                  <ProgressBar Value="{Binding CpuValue,Mode=OneWay}" Maximum="100" Height="6" Margin="0,8,0,0"/>
+                  <TextBlock Text="{Binding [MonitorHelp]}" Margin="0,0,0,12" Foreground="{DynamicResource Muted}"/>
+                  <DockPanel Margin="0,0,0,10">
+                    <Button DockPanel.Dock="Right" Content="{Binding [RefreshNet]}" Command="{Binding RefreshPerformanceAdapters}"/>
+                    <ComboBox Style="{StaticResource AdapterSelector}" ItemsSource="{Binding PerformanceAdapters}" SelectedItem="{Binding PerformanceAdapter}" DisplayMemberPath="Name" AutomationProperties.AutomationId="PerformanceAdapter"/>
+                  </DockPanel>
+                  <UniformGrid Columns="2">
+                    <Border Style="{StaticResource Tile}">
+                      <StackPanel>
+                        <TextBlock Text="CPU" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding CpuLive}" FontSize="18" Foreground="{DynamicResource Accent}" Margin="0,6,0,0"/>
+                        <local:TrendChart Samples="{Binding Monitoring}" Kind="CPU" Height="100" Margin="0,10,0,0" LineBrush="{DynamicResource Accent}" SecondBrush="{DynamicResource Warning}" GridBrush="{DynamicResource Stroke}" LabelBrush="{DynamicResource Muted}"/>
+                      </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Tile}">
+                      <StackPanel>
+                        <TextBlock Text="RAM" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding RamLive}" FontSize="18" Foreground="{DynamicResource Accent}" Margin="0,6,0,0"/>
+                        <local:TrendChart Samples="{Binding Monitoring}" Kind="RAM" Height="100" Margin="0,10,0,0" LineBrush="{DynamicResource Accent}" SecondBrush="{DynamicResource Warning}" GridBrush="{DynamicResource Stroke}" LabelBrush="{DynamicResource Muted}"/>
+                      </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Tile}">
+                      <StackPanel>
+                        <TextBlock Text="{Binding [DiskTab]}" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding [ReadLegend]}" Foreground="{DynamicResource Muted}" FontSize="12"/>
+                        <TextBlock Text="{Binding DiskReadLive}" FontSize="18" Foreground="{DynamicResource Accent}" Margin="0,6,0,0"/>
+                        <TextBlock Text="{Binding [WriteLegend]}" Foreground="{DynamicResource Muted}" FontSize="12"/>
+                        <TextBlock Text="{Binding DiskWriteLive}" Foreground="{DynamicResource Warning}" Margin="0,4,0,0"/>
+                        <local:TrendChart Samples="{Binding Monitoring}" Kind="Disk" Height="100" Margin="0,10,0,0" LineBrush="{DynamicResource Accent}" SecondBrush="{DynamicResource Warning}" GridBrush="{DynamicResource Stroke}" LabelBrush="{DynamicResource Muted}"/>
+                      </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Tile}">
+                      <StackPanel>
+                        <TextBlock Text="{Binding [NetworkTab]}" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding [ReceiveLegend]}" Foreground="{DynamicResource Muted}" FontSize="12"/>
+                        <TextBlock Text="{Binding NetworkReceiveLive}" FontSize="18" Foreground="{DynamicResource Accent}" Margin="0,6,0,0"/>
+                        <TextBlock Text="{Binding [SendLegend]}" Foreground="{DynamicResource Muted}" FontSize="12"/>
+                        <TextBlock Text="{Binding NetworkSendLive}" Foreground="{DynamicResource Warning}" Margin="0,4,0,0"/>
+                        <local:TrendChart Samples="{Binding Monitoring}" Kind="Network" Height="100" Margin="0,10,0,0" LineBrush="{DynamicResource Accent}" SecondBrush="{DynamicResource Warning}" GridBrush="{DynamicResource Stroke}" LabelBrush="{DynamicResource Muted}"/>
+                      </StackPanel>
+                    </Border>
+                  </UniformGrid>
+                  <TextBlock Text="{Binding MonitorRange}" Foreground="{DynamicResource Muted}"/>
+                  <TextBlock Text="{Binding MonitorDetail}" Foreground="{DynamicResource Muted}" FontSize="12"/>
                 </StackPanel>
-              </Border>
-              <Border Style="{StaticResource Tile}">
+              </ScrollViewer>
+            </TabItem>
+            <TabItem Header="{Binding [ComputeTab]}">
+              <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel>
-                  <TextBlock Text="RAM"/>
-                  <TextBlock Text="{Binding RamLive}" FontSize="19" FontWeight="SemiBold"/>
-                  <ProgressBar Value="{Binding RamValue,Mode=OneWay}" Maximum="100" Height="6" Margin="0,8,0,0"/>
+                  <Border Style="{StaticResource SectionCard}">
+                    <StackPanel>
+                      <TextBlock Text="{Binding [ComputeHelp]}" Margin="0,0,0,14"/>
+                      <WrapPanel>
+                        <Button Content="{Binding [CpuSingle]}" Command="{Binding Benchmark}" CommandParameter="single"/>
+                        <Button Content="{Binding MultiCpuLabel}" Command="{Binding Benchmark}" CommandParameter="cpu"/>
+                        <Button Content="{Binding [MemoryTest]}" Command="{Binding Benchmark}" CommandParameter="memory" Style="{StaticResource Primary}"/>
+                      </WrapPanel>
+                    </StackPanel>
+                  </Border>
                 </StackPanel>
-              </Border>
-            </UniformGrid>
-            <TextBlock Text="{Binding MonitorDetail}" Margin="0,4,0,12" Foreground="{DynamicResource Muted}" FontSize="13"/>
-            <WrapPanel>
-              <Button Content="{Binding [CpuTest]}" Command="{Binding Benchmark}" CommandParameter="cpu"/>
-              <Button Content="{Binding [MemoryTest]}" Command="{Binding Benchmark}" CommandParameter="memory"/>
-              <Button Content="{Binding [Cancel]}" Command="{Binding Cancel}"/>
-              <Button Content="{Binding [SaveBenchmarks]}" Command="{Binding SaveBenchmarks}"/>
-            </WrapPanel>
-            <TextBox Text="{Binding BenchmarkOutput,Mode=OneWay}" IsReadOnly="True" Padding="12" Margin="0,10,0,0" MinHeight="160" MaxHeight="330" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="13" TextWrapping="Wrap"/>
-          </StackPanel>
-        </ScrollViewer>
+              </ScrollViewer>
+            </TabItem>
+            <TabItem Header="{Binding [DiskTab]}">
+              <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                  <Border Style="{StaticResource SectionCard}">
+                    <StackPanel>
+                      <TextBlock Text="{Binding [DiskBenchmarkHelp]}" Margin="0,0,0,14"/>
+                      <TextBlock Text="{Binding [DiskTestFolder]}"/>
+                      <TextBox Text="{Binding DiskFolder,UpdateSourceTrigger=PropertyChanged}" Margin="0,5,0,10" IsEnabled="{Binding CanEditPerformance}"/>
+                      <WrapPanel>
+                        <Button Content="{Binding [ChooseDiskFolder]}" Command="{Binding PickDiskFolder}"/>
+                        <Button Content="{Binding [RunDiskTest]}" Command="{Binding RunDiskBenchmark}" Style="{StaticResource Primary}"/>
+                      </WrapPanel>
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+              </ScrollViewer>
+            </TabItem>
+            <TabItem Header="{Binding [NetworkTab]}">
+              <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                  <Border Style="{StaticResource SectionCard}">
+                    <StackPanel>
+                      <TextBlock Text="{Binding [PayloadLabel]}"/>
+                      <ComboBox ItemsSource="{Binding NetworkPayloadOptions}" SelectedItem="{Binding NetworkPayloadMiB}" Style="{StaticResource AdapterSelector}" IsEnabled="{Binding CanEditPerformance}" Margin="0,6"/>
+                    </StackPanel>
+                  </Border>
+                  <Border Style="{StaticResource SectionCard}">
+                    <StackPanel>
+                      <TextBlock Text="{Binding [InternetSection]}" FontSize="18" FontWeight="SemiBold"/>
+                      <TextBlock Text="{Binding [InternetHelp]}" Foreground="{DynamicResource Muted}" Margin="0,8,0,12"/>
+                      <ComboBox Style="{StaticResource AdapterSelector}" ItemsSource="{Binding SpeedServers}" SelectedItem="{Binding SpeedServer}" DisplayMemberPath="Caption" IsEnabled="{Binding CanEditPerformance}" AutomationProperties.AutomationId="SpeedServer" Margin="0,0,0,8"/>
+                      <WrapPanel>
+                        <Button Content="{Binding [LoadServers]}" Command="{Binding LoadSpeedServers}"/>
+                        <Button Content="{Binding [StartInternetTest]}" Command="{Binding RunInternetBenchmark}" Style="{StaticResource Primary}"/>
+                      </WrapPanel>
+                    </StackPanel>
+                  </Border>
+                  <Border Style="{StaticResource SectionCard}">
+                    <StackPanel>
+                      <TextBlock Text="{Binding [LanSection]}" FontSize="18" FontWeight="SemiBold"/>
+                      <TextBlock Text="{Binding [LanHelp]}" Foreground="{DynamicResource Muted}" Margin="0,8,0,12"/>
+                      <StackPanel IsEnabled="{Binding CanEditPerformance}">
+                        <TextBlock Text="{Binding [LanHostLabel]}"/>
+                        <TextBox Text="{Binding LanHost,UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,8"/>
+                        <TextBlock Text="{Binding [LanPortLabel]}"/>
+                        <TextBox Text="{Binding LanPort,UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,8" MaxLength="5"/>
+                        <TextBlock Text="{Binding [LanCodeLabel]}"/>
+                        <TextBox Text="{Binding LanSession,UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,8" MaxLength="32"/>
+                      </StackPanel>
+                      <Button Content="{Binding [RunLanTest]}" Command="{Binding RunLanBenchmark}" Style="{StaticResource Primary}"/>
+                      <Separator Margin="0,12"/>
+                      <TextBlock Text="{Binding [ListenAddress]}"/>
+                      <ComboBox ItemsSource="{Binding LanAddresses}" SelectedItem="{Binding LanAddress}" Style="{StaticResource AdapterSelector}" Margin="0,4,0,8" IsEnabled="{Binding CanEditPerformance}"/>
+                      <Button Content="{Binding [StartLanServer]}" Command="{Binding StartLanServer}" HorizontalAlignment="Left"/>
+                      <TextBlock Text="{Binding [SessionCode]}" Margin="0,8,0,4"/>
+                      <TextBox Text="{Binding LanServerCode,Mode=OneWay}" IsReadOnly="True" FontFamily="Consolas"/>
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+              </ScrollViewer>
+            </TabItem>
+            <TabItem Header="{Binding [ResultsTab]}">
+              <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                  <TextBlock Text="{Binding [ComparisonHelp]}" Foreground="{DynamicResource Muted}" Margin="0,0,0,12"/>
+                  <WrapPanel>
+                    <Button Content="{Binding [SaveBenchmarks]}" Command="{Binding SaveBenchmarks}" Style="{StaticResource Primary}"/>
+                    <Button Content="{Binding [LoadReference]}" Command="{Binding LoadPerformanceReference}"/>
+                    <Button Content="{Binding [UseReference]}" Command="{Binding UsePerformanceReference}"/>
+                  </WrapPanel>
+                  <TextBlock Text="{Binding ReferenceLabel}" Foreground="{DynamicResource Muted}" Margin="0,8"/>
+                  <ListBox ItemsSource="{Binding PerformanceRuns}" SelectedItem="{Binding SelectedPerformanceRun}" MinHeight="42" MaxHeight="120">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate>
+                        <StackPanel Orientation="Horizontal">
+                          <TextBlock Text="{Binding Category}" FontWeight="SemiBold" Margin="0,0,14,0"/>
+                          <TextBlock Text="{Binding Started,StringFormat={}{0:g}}"/>
+                        </StackPanel>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                  <Border Style="{StaticResource SectionCard}" Margin="0,12,0,0">
+                    <StackPanel>
+                      <TextBlock Text="{Binding SelectedRunHeading}" FontSize="18" FontWeight="SemiBold"/>
+                      <ItemsControl ItemsSource="{Binding PerformanceMetrics}" Margin="0,12">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate>
+                            <StackPanel Margin="0,0,0,12">
+                              <TextBlock Text="{Binding Caption}" FontWeight="SemiBold"/>
+                              <WrapPanel>
+                                <TextBlock Text="{Binding Value}" FontSize="20" Margin="0,3,18,0"/>
+                                <TextBlock Text="{Binding Previous}" Foreground="{DynamicResource Muted}" Margin="0,6,18,0"/>
+                                <TextBlock Text="{Binding Change}" Foreground="{DynamicResource Accent}" Margin="0,6,0,0"/>
+                              </WrapPanel>
+                            </StackPanel>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <local:TrendChart Points="{Binding SelectedRunPoints}" Kind="Test" Height="160" LineBrush="{DynamicResource Accent}" SecondBrush="{DynamicResource Warning}" GridBrush="{DynamicResource Stroke}" LabelBrush="{DynamicResource Muted}"/>
+                      <TextBlock Text="{Binding SelectedRunDetails}" FontSize="12" Foreground="{DynamicResource Muted}" Margin="0,10,0,0"/>
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+              </ScrollViewer>
+            </TabItem>
+          </TabControl>
+        </DockPanel>
         <Border Visibility="{Binding PaletteVisible}" Background="{DynamicResource Card}" Padding="20" KeyboardNavigation.TabNavigation="Cycle" BorderBrush="{DynamicResource Accent}" BorderThickness="1" CornerRadius="12">
           <DockPanel>
             <DockPanel DockPanel.Dock="Top">

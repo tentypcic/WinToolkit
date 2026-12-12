@@ -28,10 +28,15 @@ public partial class MainWindow : Window
             var dialog = new SaveFileDialog
             {
                 Title = model[benchmarks ? "SaveBenchmarks" : "SaveComputerReport"],
-                Filter = benchmarks ? "JSON (*.json)|*.json" : "HTML (*.html)|*.html|JSON (*.json)|*.json",
-                DefaultExt = benchmarks ? ".json" : ".html",
+                Filter = "HTML (*.html)|*.html|JSON (*.json)|*.json",
+                DefaultExt = ".html",
                 FileName = $"WinToolkit-{Environment.MachineName}-{DateTime.Now:yyyyMMdd-HHmmss}" + (benchmarks ? "-performance" : "")
             };
+            return dialog.ShowDialog(this) == true ? dialog.FileName : null;
+        });
+        model.ConfigurePerformance(() =>
+        {
+            var dialog = new OpenFileDialog { Filter = "WinToolkit performance JSON (*.json)|*.json", CheckFileExists = true };
             return dialog.ShowDialog(this) == true ? dialog.FileName : null;
         });
         model.ConfigureActivation(() =>
@@ -62,7 +67,7 @@ public partial class MainWindow : Window
         var monitor = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
         monitor.Tick += (_, _) => model.SamplePerformance();
         Loaded += (_, _) => monitor.Start();
-        Closed += (_, _) => monitor.Stop();
+        Closed += (_, _) => { monitor.Stop(); model.DisposePerformance(); };
         DataContext = model;
         Loaded += async (_, _) => await model.InitializeAsync();
         Closing += (_, e) => { if (model.IsBusy) { model.RequestCancel(); e.Cancel = true; } };
