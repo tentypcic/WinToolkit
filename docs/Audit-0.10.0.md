@@ -34,3 +34,9 @@ Public server availability, throughput of a user's Internet path, physical disk 
 1. Physical-device validation matrix for Windows 10/11, laptop/desktop, NVMe/SATA/USB and Ethernet/Wi-Fi, including cancellation during slow-device I/O.
 2. A separately versioned GPU workload with a documented rendering method, available sensor context and no invented cross-hardware score.
 3. Better long-term service workflows: encrypted backup archives, restore verification and signed releases once a publisher identity is available.
+
+## Release verification receipt
+
+[Windows verification run 48957794415](https://github.com/tentypcic/WinToolkit/actions/runs/48957794415), commit `ccf34d2977e27816ae51a13784631ce25f33289c`: 81 tests passed, zero skipped/failed and zero compiler warnings. WPF startup/navigation/confirmation/cancellation checks, contrast, light/dark and compact captures, and portable replacement passed. The release archive was published with a checked SHA-256 digest and retained as the exact distribution artifact.
+
+A further catalogue expansion should add commands incrementally, with documented Windows compatibility, permissions, impact and recovery steps, instead of importing hundreds of executable strings without validation.
