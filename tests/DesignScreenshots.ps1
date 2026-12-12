@@ -29,6 +29,15 @@ try {
   return $result
  }
  function Click($name) { (Button $name).GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); Start-Sleep -Milliseconds 350 }
+ function Select-PerformanceTab($name) {
+  $condition = [Windows.Automation.AndCondition]::new(
+   [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty,$name),
+   [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::TabItem))
+  $tab = $window.FindFirst([Windows.Automation.TreeScope]::Descendants,$condition)
+  if (!$tab) { throw "Missing performance tab $name" }
+  $tab.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
+  Start-Sleep -Milliseconds 400
+ }
  function Capture($name) {
   $rect = [WindowCapture+RECT]::new()
   [WindowCapture]::GetWindowRect($app.MainWindowHandle,[ref]$rect) | Out-Null
@@ -44,7 +53,29 @@ try {
  foreach ($theme in 'dark','light') {
   foreach ($index in 0..($pages.Count-1)) {
    Click $pages[$index]
+   if ($pages[$index] -eq 'Wydajność') {
+    Start-Sleep -Milliseconds 4500
+    Select-PerformanceTab 'Monitoring'
+   }
    Capture "$theme-$index"
+   if ($pages[$index] -eq 'Wydajność') {
+    foreach ($tab in 'CPU i RAM','Dysk','Sieć','Wyniki') {
+     Select-PerformanceTab $tab
+     Capture "$theme-performance-$tab"
+    }
+    Select-PerformanceTab 'CPU i RAM'
+    Click 'Test pamięci · 5 s'
+    $done = $false
+    for ($i=0; $i -lt 50; $i++) {
+     Start-Sleep -Milliseconds 250
+     $condition = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty,'Zapisz wyniki testów')
+     $save = $window.FindFirst([Windows.Automation.TreeScope]::Descendants,$condition)
+     if ($save -and $save.Current.IsEnabled) { $done = $true; break }
+    }
+    if (!$done) { throw 'Performance result was not shown' }
+    Click 'Ustaw wybrany jako odniesienie'
+    Capture "$theme-performance-results"
+   }
   }
   $id = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,'ThemeToggle')
   $toggle = $window.FindFirst([Windows.Automation.TreeScope]::Descendants,$id)

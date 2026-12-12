@@ -5,6 +5,9 @@ internal static class Strings
 {
     internal static readonly Dictionary<string, Label> Text = new()
     {
+        ["Average"] = new("śr.", "avg"),
+        ["ResultSeries"] = new("Seria na wykresie", "Chart series"),
+        ["MethodNotes"] = new("Parametry techniczne metody (EN)", "Method parameters"),
         ["MonitorTab"] = new("Monitoring", "Monitor"),
         ["ComputeTab"] = new("CPU i RAM", "CPU and RAM"),
         ["DiskTab"] = new("Dysk", "Disk"),
@@ -29,7 +32,7 @@ internal static class Strings
         ["DiskTestFolder"] = new("Folder na testowanym dysku", "Folder on the drive to test"),
         ["ChooseDiskFolder"] = new("Wybierz folder", "Choose folder"),
         ["RunDiskTest"] = new("Testuj dysk", "Test disk"),
-        ["DiskBenchmarkHelp"] = new("Wybierz lokalny folder z prawem zapisu. Test używa nowego pliku 256 MiB: odczyt/zapis sekwencyjny 1 MiB oraz losowy 4 KiB, QD1 i jeden wątek. Pomija cache Windows; cache urządzenia może pozostać. Wyniki obejmują MiB/s, IOPS oraz średni czas operacji z narzutem. Maks. około 528 MiB zapisu i 1040 MiB odczytu. Plik jest usuwany po zamknięciu uchwytu, także po anulowaniu. Nie jest to SMART ani test stanu dysku.", "Choose a writable local folder. A new 256 MiB file is used: 1 MiB sequential and 4 KiB random reads/writes, QD1 and one worker. Windows cache is bypassed; device caches may remain. Results include MiB/s, IOPS and average operation time with overhead. At most about 528 MiB written and 1040 MiB read. The file is deleted when its handle closes, including on cancellation. This is not a SMART or drive-health test."),
+        ["DiskBenchmarkHelp"] = new("Wybierz lokalny folder z prawem zapisu. Test używa nowego pliku 256 MiB: odczyt/zapis sekwencyjny 1 MiB oraz losowy 4 KiB, QD1 i jeden wątek. Pomija cache Windows; cache urządzenia może pozostać. Wyniki obejmują MiB/s, IOPS oraz średni czas operacji z narzutem. Maks. około 528 MiB zapisu i 1041 MiB odczytu. Plik jest usuwany po zamknięciu uchwytu, także po anulowaniu. Nie jest to SMART ani test stanu dysku.", "Choose a writable local folder. A new 256 MiB file is used: 1 MiB sequential and 4 KiB random reads/writes, QD1 and one worker. Windows cache is bypassed; device caches may remain. Results include MiB/s, IOPS and average operation time with overhead. At most about 528 MiB written and 1041 MiB read. The file is deleted when its handle closes, including on cancellation. This is not a SMART or drive-health test."),
         ["DiskBenchmarkConfirm"] = new("Uruchomić test w folderze:\n{0}\n\nNowy plik testowy 256 MiB; do około 528 MiB zapisu. Wymagany zapas miejsca wynosi co najmniej 64 MiB lub 2% woluminu. Dane użytkownika nie są otwierane. Anulowanie następuje między operacjami dyskowymi.", "Run the test in:\n{0}\n\nNew 256 MiB test file; up to about 528 MiB written. At least 64 MiB or 2% of the volume is preserved. User files are never opened. Cancellation takes effect between disk operations."),
         ["InternetSection"] = new("Internet · LibreSpeed", "Internet · LibreSpeed"),
         ["LoadServers"] = new("Pobierz listę serwerów", "Load server list"),

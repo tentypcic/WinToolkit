@@ -40,7 +40,7 @@ public static class DiskBenchmarks
         if (fileMiB is < 8 or > 512 || randomOperations is < 16 or > 4096 || secondsPerPhase is < 1 or > 10)
             throw new ArgumentOutOfRangeException(nameof(fileMiB));
         folder = Path.GetFullPath(folder);
-        if (folder.StartsWith(@"\\",StringComparison.Ordinal) || !Directory.Exists(folder))
+        if (folder.Length > 1024 || folder.StartsWith(@"\\",StringComparison.Ordinal) || !Directory.Exists(folder))
             throw new ArgumentException("Choose an existing local folder.",nameof(folder));
         Check(GetDiskFreeSpaceExW(folder,out ulong available,out ulong total,out _));
         long length = fileMiB*1048576L;
@@ -84,7 +84,7 @@ public static class DiskBenchmarks
             Check(FlushFileBuffers(handle));
             token.ThrowIfCancellationRequested();
             return new($"disk-v1/f{fileMiB}/r{randomOperations}/s{secondsPerPhase}/qd1/no-buffering/write-through",
-                "Disk",identity,started,totalTime.Elapsed.TotalSeconds,measurements.ToArray(),points.ToArray(),
+                "Disk",identity+" | "+folder.TrimEnd(Path.DirectorySeparatorChar),started,totalTime.Elapsed.TotalSeconds,measurements.ToArray(),points.ToArray(),
                 [$"{folder}; file {fileMiB} MiB; maximum writes {2L*fileMiB+randomOperations/256d:N0} MiB including preparation.",
                  "1 worker, queue depth 1; sequential 1 MiB, random 4 KiB. Windows software cache bypassed; device/controller caches may remain.",
                  "Write-through enabled; each write phase includes its final flush. Preparation excluded from per-phase rates. Existing user files are never opened.",

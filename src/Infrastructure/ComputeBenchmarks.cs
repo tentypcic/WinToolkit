@@ -12,13 +12,16 @@ public static class ComputeBenchmarks
         if (workers is < 1 or > 64 || seconds is < 1 or > 30) throw new ArgumentOutOfRangeException(nameof(workers));
         token.ThrowIfCancellationRequested();
         var buffers = Enumerable.Range(0,workers).Select(_ => RandomNumberGenerator.GetBytes(1024*1024)).ToArray();
-        foreach (var b in buffers) SHA256.HashData(b);
         var points = new List<PerformancePoint>();
         long bytes = 0;
-        var started = DateTimeOffset.UtcNow;
-        var watch = Stopwatch.StartNew();
-        var tasks = buffers.Select(buffer => Task.Run(() =>
+        using var ready = new CountdownEvent(workers);
+        using var start = new ManualResetEventSlim();
+        var watch = new Stopwatch();
+        var tasks = buffers.Select(buffer => Task.Factory.StartNew(() =>
         {
+            try { token.ThrowIfCancellationRequested(); SHA256.HashData(buffer); }
+            finally { ready.Signal(); }
+            start.Wait(token);
             Span<byte> digest = stackalloc byte[32];
             while (watch.Elapsed.TotalSeconds < seconds)
             {
@@ -26,8 +29,17 @@ public static class ComputeBenchmarks
                 SHA256.HashData(buffer,digest);
                 Interlocked.Add(ref bytes,buffer.Length);
             }
-        },token)).ToArray();
+        },CancellationToken.None,TaskCreationOptions.LongRunning,TaskScheduler.Default)).ToArray();
         var complete = Task.WhenAll(tasks);
+        try { await Task.Run(() => ready.Wait(token),CancellationToken.None).ConfigureAwait(false); }
+        catch
+        {
+            start.Set();
+            try { await complete.ConfigureAwait(false); } catch { }
+            throw;
+        }
+        var started = DateTimeOffset.UtcNow;
+        watch.Start(); start.Set();
         long lastBytes = 0;
         double lastTime = 0;
         while (!complete.IsCompleted)

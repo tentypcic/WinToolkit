@@ -9,7 +9,12 @@ public sealed record PerformanceRun(string Method, string Category, string Targe
     public string ComparisonKey => $"{Method}|{Target}";
 }
 public sealed record PerformanceReport(int SchemaVersion, string Computer, string Hardware, string Toolkit,
-    DateTimeOffset Exported, PerformanceRun[] Runs);
+    DateTimeOffset Exported, PerformanceRun[] Runs)
+{
+    public PerformanceRun[] Reference { get; init; } = [];
+    public MonitorPoint[] Monitoring { get; init; } = [];
+    public string? Adapter { get; init; }
+}
 public sealed record MonitorPoint(DateTimeOffset Captured, double? Cpu, double Memory,
     double? DiskRead, double? DiskWrite, double? Receive, double? Send);
 

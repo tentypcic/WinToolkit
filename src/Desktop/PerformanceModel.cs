@@ -7,6 +7,7 @@ using WinToolkit.Infrastructure;
 
 namespace WinToolkit.Desktop;
 
+internal sealed record PerformanceSeries(string Id,string Caption);
 internal sealed record MetricRow(string Caption,string Value,string Previous,string Change,bool? Improved);
 internal sealed partial class ShellModel
 {
@@ -15,6 +16,7 @@ internal sealed partial class ShellModel
     private PerformanceMonitor? performanceMonitor;
     private RuntimeSample? runtimeSample;
     private PerformanceRun? selectedRun;
+    private string? resultSeries;
     private PerformanceReport? reference;
     private Func<string?> openPerformanceReport = () => null;
     private string performanceState = "PerformanceReady", performanceExtra = "";
@@ -64,17 +66,34 @@ internal sealed partial class ShellModel
     public double PerformanceProgress => performanceProgress;
     public string MultiCpuLabel => string.Format(this["CpuMulti"],Math.Min(Environment.ProcessorCount,16));
     public PerformanceRun[] PerformanceRuns => performanceRuns.AsEnumerable().Reverse().ToArray();
-    public PerformanceRun? SelectedPerformanceRun { get => selectedRun; set { selectedRun = value; Notify(); } }
+    public PerformanceRun? SelectedPerformanceRun { get => selectedRun; set { selectedRun = value; resultSeries = null; Notify(); } }
     public string SelectedRunHeading => selectedRun == null ? this["NoPerformanceResults"] : $"{selectedRun.Category} · {selectedRun.Started.ToLocalTime():g}";
-    public string SelectedRunDetails => selectedRun == null ? this["PerformanceResultHelp"] : $"{selectedRun.Method}\n{selectedRun.Target}\n{selectedRun.Seconds:N2} s\n"+string.Join("\n",selectedRun.Notes);
-    public PerformancePoint[] SelectedRunPoints => selectedRun?.Points ?? [];
+    public string SelectedRunDetails => selectedRun == null ? this["PerformanceResultHelp"] :
+        $"{selectedRun.Method}\n{selectedRun.Target}\n{selectedRun.Seconds:N2} s\n" +
+        this[selectedRun.Category switch { "CPU" or "RAM" => "ComputeHelp","Disk" => "DiskBenchmarkHelp","Internet" => "InternetHelp",_ => "LanHelp" }];
+    public string SelectedRunNotes => selectedRun == null ? "" : string.Join("\n",selectedRun.Notes);
+    public PerformanceSeries[] ResultSeries => selectedRun?.Points.Select(p => p.Series).Distinct()
+        .Select(id => new PerformanceSeries(id,PerformanceReports.Metric(id,polish))).ToArray() ?? [];
+    public PerformanceSeries? SelectedResultSeries
+    {
+        get => ResultSeries.FirstOrDefault(s => s.Id == resultSeries) ?? ResultSeries.FirstOrDefault();
+        set { resultSeries = value?.Id; Notify(nameof(SelectedRunPoints)); Notify(nameof(SelectedResultSeries)); }
+    }
+    public PerformancePoint[] SelectedRunPoints => selectedRun?.Points.Where(p => p.Series == SelectedResultSeries?.Id).ToArray() ?? [];
+    public string CpuSummary => Summary(monitorPoints.Select(p => p.Cpu),"%");
+    public string RamSummary => Summary(monitorPoints.Select(p => (double?)p.Memory),"%");
+    private string Summary(IEnumerable<double?> values,string unit)
+    {
+        var data = values.Where(v => v != null).Select(v => v!.Value).ToArray();
+        return data.Length == 0 ? "—" : $"min / {this["Average"]} / max: {data.Min():N1} / {data.Average():N1} / {data.Max():N1} {unit}";
+    }
     public MetricRow[] PerformanceMetrics => selectedRun?.Measurements.Where(m => m.Unit != "bytes").Select(metric =>
     {
         var baseline = reference?.Runs.LastOrDefault(r => r.ComparisonKey == selectedRun.ComparisonKey)?.Measurements.FirstOrDefault(m => m.Id == metric.Id);
         double? change = baseline == null ? null : PerformanceComparison.Change(metric,baseline);
         bool? better = change is { } delta && Math.Abs(delta) > .05 ? metric.HigherIsBetter ? delta > 0 : delta < 0 : null;
         return new MetricRow(PerformanceReports.Metric(metric.Id,polish),$"{metric.Value:N2} {metric.Unit}",
-            baseline == null ? "—" : $"{baseline.Value:N2} {baseline.Unit}",change is { } c ? $"{c:+0.0;-0.0;0.0}%" : "—",better);
+            baseline == null ? "—" : $"{this["Reference"]}: {baseline.Value:N2} {baseline.Unit}",change is { } c ? $"{this["ChangeResult"]}: {c:+0.0;-0.0;0.0}%" : "—",better);
     }).ToArray() ?? [];
     public string ReferenceLabel => reference == null ? this["NoPerformanceReference"] : $"{this["Reference"]}: {reference.Computer} · {reference.Exported.ToLocalTime():g}";
 
@@ -156,7 +175,8 @@ internal sealed partial class ShellModel
         }),() => !IsBusy);
         UsePerformanceReference = new UiCommand(_ => { reference = CurrentPerformanceReport() with { Runs = [selectedRun!] }; Notify(); },() => !IsBusy && selectedRun != null);
     }
-    private PerformanceReport CurrentPerformanceReport() => new(2,Environment.MachineName,$"{pc?.OS} | {pc?.Cpu} | {pc?.Ram}",ProductTitle,DateTimeOffset.UtcNow,performanceRuns.ToArray());
+    private PerformanceReport CurrentPerformanceReport() => new(2,Environment.MachineName,$"{pc?.OS} | {pc?.Cpu} | {pc?.Ram} | {System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription}",ProductTitle,DateTimeOffset.UtcNow,performanceRuns.ToArray())
+    { Reference = reference?.Runs ?? [], Monitoring = monitorPoints.ToArray(), Adapter = monitorAdapter?.Name };
     private async Task RunPerformance(Func<CancellationToken,Task<PerformanceRun>> work)
     {
         await Guard(async () =>
@@ -169,7 +189,7 @@ internal sealed partial class ShellModel
                 var result = await work(cancel.Token);
                 cancel.Token.ThrowIfCancellationRequested();
                 performanceRuns.Add(result); if (performanceRuns.Count > 50) performanceRuns.RemoveAt(0);
-                selectedRun = result; performanceProgress = 100; PerformanceTab = 4;
+                selectedRun = result; resultSeries = null; performanceProgress = 100; PerformanceTab = 4;
                 SetPerformanceState("PerformanceFinished"); Notify();
                 await Journal("performance.check",() => Task.FromResult((0,$"{result.Category} · {result.Method} · {result.Seconds:N2} s")));
             }
@@ -209,7 +229,11 @@ internal sealed partial class ShellModel
             monitorPoints.Add(sample.Point); if (monitorPoints.Count > 120) monitorPoints.RemoveAt(0);
         }
         catch (Exception error) { SetPerformanceState("PerformanceFailed"," · "+error.Message); }
-        foreach (var name in new[]{nameof(CpuLive),nameof(RamLive),nameof(DiskReadLive),nameof(DiskWriteLive),nameof(NetworkReceiveLive),nameof(NetworkSendLive),nameof(Monitoring),nameof(MonitorRange),nameof(MonitorDetail)}) Notify(name);
+        foreach (var name in new[]{nameof(CpuLive),nameof(RamLive),nameof(DiskReadLive),nameof(DiskWriteLive),nameof(NetworkReceiveLive),nameof(NetworkSendLive),nameof(Monitoring),nameof(MonitorRange),nameof(MonitorDetail),nameof(CpuSummary),nameof(RamSummary)}) Notify(name);
+    }
+    private void PausePerformance()
+    {
+        performanceMonitor?.Dispose(); performanceMonitor = null; runtimeSample = null; monitorPoints.Clear();
     }
     public void DisposePerformance() => performanceMonitor?.Dispose();
 }

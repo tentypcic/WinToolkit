@@ -608,6 +608,7 @@
                       <StackPanel>
                         <TextBlock Text="CPU" FontWeight="SemiBold"/>
                         <TextBlock Text="{Binding CpuLive}" FontSize="18" Foreground="{DynamicResource Accent}" Margin="0,6,0,0"/>
+<TextBlock Text="{Binding CpuSummary}" Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,5,0,0"/>
                         <local:TrendChart Samples="{Binding Monitoring}" Kind="CPU" Height="100" Margin="0,10,0,0" LineBrush="{DynamicResource Accent}" SecondBrush="{DynamicResource Warning}" GridBrush="{DynamicResource Stroke}" LabelBrush="{DynamicResource Muted}"/>
                       </StackPanel>
                     </Border>
@@ -615,6 +616,7 @@
                       <StackPanel>
                         <TextBlock Text="RAM" FontWeight="SemiBold"/>
                         <TextBlock Text="{Binding RamLive}" FontSize="18" Foreground="{DynamicResource Accent}" Margin="0,6,0,0"/>
+<TextBlock Text="{Binding RamSummary}" Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,5,0,0"/>
                         <local:TrendChart Samples="{Binding Monitoring}" Kind="RAM" Height="100" Margin="0,10,0,0" LineBrush="{DynamicResource Accent}" SecondBrush="{DynamicResource Warning}" GridBrush="{DynamicResource Stroke}" LabelBrush="{DynamicResource Muted}"/>
                       </StackPanel>
                     </Border>
@@ -758,8 +760,10 @@
                           </DataTemplate>
                         </ItemsControl.ItemTemplate>
                       </ItemsControl>
-                      <local:TrendChart Points="{Binding SelectedRunPoints}" Kind="Test" Height="160" LineBrush="{DynamicResource Accent}" SecondBrush="{DynamicResource Warning}" GridBrush="{DynamicResource Stroke}" LabelBrush="{DynamicResource Muted}"/>
+                      <TextBlock Text="{Binding [ResultSeries]}" Margin="0,8,0,4"/><ComboBox ItemsSource="{Binding ResultSeries}" SelectedItem="{Binding SelectedResultSeries}" DisplayMemberPath="Caption" Style="{StaticResource AdapterSelector}" Margin="0,0,0,8"/>
+<local:TrendChart Points="{Binding SelectedRunPoints}" Kind="Test" Height="160" LineBrush="{DynamicResource Accent}" SecondBrush="{DynamicResource Warning}" GridBrush="{DynamicResource Stroke}" LabelBrush="{DynamicResource Muted}"/>
                       <TextBlock Text="{Binding SelectedRunDetails}" FontSize="12" Foreground="{DynamicResource Muted}" Margin="0,10,0,0"/>
+<Expander Header="{Binding [MethodNotes]}" Foreground="{DynamicResource Ink}" Margin="0,10,0,0"><TextBlock Text="{Binding SelectedRunNotes}" FontFamily="Consolas" FontSize="12"/></Expander>
                     </StackPanel>
                   </Border>
                 </StackPanel>

@@ -51,7 +51,7 @@ public static class InternetBenchmarks
             Uri? Endpoint(string field)
             {
                 string path = Text(field);
-                if (path.Length == 0 || !Uri.TryCreate(root,path,out var uri) || uri.Scheme != "https" || uri.Authority != root.Authority || uri.UserInfo.Length != 0 || uri.Query.Length != 0 || uri.Fragment.Length != 0) return null;
+                if (path.Length == 0 || !Uri.TryCreate(root,path,out var uri) || uri.Scheme != "https" || uri.Authority != root.Authority || uri.UserInfo.Length != 0 || uri.Query.Length != 0 || uri.Fragment.Length != 0 || uri.AbsoluteUri.Length > 1000) return null;
                 return uri;
             }
             var down = Endpoint("dlURL"); var up = Endpoint("ulURL"); var ping = Endpoint("pingURL");

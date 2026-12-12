@@ -2,7 +2,7 @@
 
 A portable Windows service toolkit for troubleshooting PCs, configuring network adapters and collecting diagnostic reports. Built for technicians and automation engineers working with Windows workstations, PLC connections and USB–serial adapters.
 
-**Version 0.9.2 · Windows 10 and 11 x64 · Polish and English · Light and dark themes**  
+**Version 0.10.0 · Windows 10 and 11 x64 · Polish and English · Light and dark themes**  
 **Created by tentypcic**
 
 [Download the latest release](https://github.com/tentypcic/WinToolkit/releases/latest) · [Report an issue](https://github.com/tentypcic/WinToolkit/issues) · [Project specification](docs/Projekt.md)
@@ -35,7 +35,7 @@ Version 0.9.0 unifies every screen with a quieter navigation panel, grouped sett
 3. For the English interface, click **English** in the upper-right corner. Open **Command library**, select **IP configuration** and choose **Run operation** to inspect the Ethernet IPv4 address and subnet mask.
 4. Choose **Export report** to keep a record of the configuration before making changes.
 
-Version 0.9.2 is unsigned. When opened from a download, Windows SmartScreen may show **Unknown publisher**.
+Version 0.10.0 is unsigned. When opened from a download, Windows SmartScreen may show **Unknown publisher**.
 
 ## Feature guide
 
@@ -51,7 +51,7 @@ Version 0.9.2 is unsigned. When opened from a download, Windows SmartScreen may 
 | [App updates](#app-updates) | Check stable GitHub Releases, download a verified ZIP and replace the portable EXE after confirmation. |
 | [Activation and licensing](#activation-and-licensing) | Inspect local Windows and classic Office activation status and save HTML or JSON. |
 | [Computer report](#computer-report) | Collect hardware, device drivers and installed programs, then save an offline HTML or JSON report. |
-| [Performance](#performance) | View live CPU and RAM usage and run short CPU and memory throughput checks. |
+| [Performance](#performance) | Monitor CPU/RAM/disk/network charts, benchmark CPU/RAM/disks, test Internet/LAN and compare/export results. |
 
 The header shows the application version, author and GitHub link. **Switch theme** toggles the light and dark themes. The language button switches between Polish and English for the current session. Output from Windows tools uses the operating system's language.
 
@@ -186,15 +186,14 @@ A source failure is shown beside that section and retained in both export format
 
 ### Performance
 
-CPU and physical RAM usage refresh every two seconds while this tab is open. The tab also shows Windows uptime and WinToolkit working-set memory. The first CPU sample is unavailable while the baseline is established. CPU usage is unavailable on machines exposing more than 64 logical processors.
+- Live CPU and RAM utilization charts; combined physical-disk read/write rates; receive/send rates for a selected network adapter. Samples refresh every two seconds, up to four minutes.
+- Five-second CPU SHA-256 tests with one worker or up to 16 workers, and a verified 32 MiB memory-copy workload.
+- Confirmed disk tests on a new temporary 256 MiB file: aligned unbuffered sequential and random I/O, MiB/s, IOPS and average operation time. Existing user files and raw drives are never opened.
+- Internet download/upload and HTTP latency/jitter against a chosen HTTPS LibreSpeed server, with explicit 4/16/64 MiB payload selection and confirmation.
+- Offline LAN measurements between two WinToolkit computers using a bounded, temporary-code TCP test server. No automatic firewall changes.
+- Progress, cancellation, completed-result selection, compatible baseline comparisons and self-contained HTML/JSON reports with charts and method metadata.
 
-**CPU test** hashes 1 MiB buffers with SHA-256 for about five seconds using up to four workers. **Memory test** repeatedly copies a 32 MiB buffer for about five seconds and verifies the last copy. These actions increase system load. **Cancel** stops an active test without publishing a score. A successful result records the workload, duration, worker count and MiB/s. The last 20 successful tests stay in memory for the session, and each completed test is recorded in the local operation log. **Save test results** writes JSON with those results, the latest live sample, computer name and application version.
-
-Use the same workload to compare results under similar background load. Buffer copying is influenced by CPU caches and the runtime. These brief checks cover throughput, while sustained stability, disk health and temperatures require diagnostic tools.
-
-### Local operation logs
-
-Completed command operations, profile applications, verified backups, shutdown timer changes and performance checks write local JSON records under `%LOCALAPPDATA%\WinToolkit\History`. Each record contains its time, operation ID, duration, exit code and output. Diagnostic reports can be exported from the current session.
+See the [measurement methods, limits and verification scope](docs/Performance.md). Results describe specific workloads and paths; they are not whole-PC scores, GPU benchmarks, RAM error tests or drive-health diagnoses.
 
 ## Common service tasks
 

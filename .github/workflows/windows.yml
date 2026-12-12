@@ -149,6 +149,7 @@ jobs:
             if (!$app.HasExited) { $app.Kill() }
           }
       - name: Capture every screen in light and dark themes
+        if: always()
         run: pwsh -File tests/DesignScreenshots.ps1
       - uses: actions/upload-artifact@v4
         if: always()

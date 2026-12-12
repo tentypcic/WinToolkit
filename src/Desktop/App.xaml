@@ -315,7 +315,7 @@
                 <RowDefinition Height="*"/>
               </Grid.RowDefinitions>
               <TabPanel IsItemsHost="True"/>
-              <ContentPresenter Grid.Row="1" Margin="0,14,0,0" ContentSource="SelectedContent"/>
+              <ContentPresenter x:Name="PART_SelectedContentHost" Grid.Row="1" Margin="0,14,0,0" ContentSource="SelectedContent"/>
             </Grid>
           </ControlTemplate>
         </Setter.Value>
