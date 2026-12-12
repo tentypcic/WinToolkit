@@ -2,7 +2,6 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
-using System.Security.Cryptography;
 using WinToolkit.Domain;
 
 namespace WinToolkit.Infrastructure;
@@ -49,54 +48,21 @@ public sealed class RuntimeStatistics
     }
 }
 
+// Compatibility API for v0.6–0.9 consumers; measurements use the versioned engine.
 public static class PerformanceChecks
 {
     public const int DurationSeconds = 5;
     public static async Task<BenchmarkResult> CpuAsync(CancellationToken token)
     {
-        token.ThrowIfCancellationRequested();
         int workers = Math.Min(Environment.ProcessorCount,4);
-        // Preallocate and warm up each worker before starting the timed window.
-        var buffers = Enumerable.Range(0,workers).Select(_ => RandomNumberGenerator.GetBytes(1024 * 1024)).ToArray();
-        foreach (var buffer in buffers) SHA256.HashData(buffer);
-        var started = DateTimeOffset.UtcNow;
-        var watch = Stopwatch.StartNew();
-        var jobs = buffers.Select(buffer => Task.Run(() =>
-        {
-            long bytes = 0;
-            Span<byte> digest = stackalloc byte[32];
-            while (watch.Elapsed.TotalSeconds < DurationSeconds)
-            {
-                token.ThrowIfCancellationRequested();
-                SHA256.HashData(buffer,digest);
-                bytes += buffer.Length;
-            }
-            return bytes;
-        },token)).ToArray();
-        var counts = await Task.WhenAll(jobs).ConfigureAwait(false);
-        token.ThrowIfCancellationRequested();
-        return new("SHA-256 / 1 MiB",started,watch.Elapsed.TotalSeconds,counts.Sum(),workers,1,true);
+        var result = await ComputeBenchmarks.CpuAsync(workers,token).ConfigureAwait(false);
+        return new("SHA-256 / 1 MiB",result.Started,result.Seconds,
+            (long)result.Measurements.Single(m => m.Id == "processed-bytes").Value,workers,1,true);
     }
-
     public static BenchmarkResult Memory(CancellationToken token)
     {
-        token.ThrowIfCancellationRequested();
-        const int size = 32 * 1024 * 1024;
-        var source = RandomNumberGenerator.GetBytes(size);
-        var target = new byte[size];
-        Buffer.BlockCopy(source,0,target,0,size);
-        var started = DateTimeOffset.UtcNow;
-        var watch = Stopwatch.StartNew();
-        long bytes = 0;
-        while (watch.Elapsed.TotalSeconds < DurationSeconds)
-        {
-            token.ThrowIfCancellationRequested();
-            Buffer.BlockCopy(source,0,target,0,size);
-            bytes += size;
-        }
-        double elapsed = watch.Elapsed.TotalSeconds;
-        token.ThrowIfCancellationRequested();
-        if (!source.AsSpan().SequenceEqual(target)) throw new InvalidDataException("Memory copy verification failed.");
-        return new("Memory copy / 32 MiB",started,elapsed,bytes,1,32,true);
+        var result = ComputeBenchmarks.Memory(token);
+        return new("Memory copy / 32 MiB",result.Started,result.Seconds,
+            (long)result.Measurements.Single(m => m.Id == "processed-bytes").Value,1,32,true);
     }
 }

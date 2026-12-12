@@ -68,6 +68,36 @@ jobs:
             (Find-Button 'CPU i RAM').GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
             Start-Sleep -Milliseconds 250
             (Find-Button 'Test pamięci · 5 s').GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+            Start-Sleep -Milliseconds 250
+            (Find-Button 'Anuluj').GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+            for ($i=0; $i -lt 80; $i++) {
+              Start-Sleep -Milliseconds 100
+              if ((Find-Button 'Test pamięci · 5 s').Current.IsEnabled) { break }
+            }
+            (Find-Button 'Wyniki').GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
+            Start-Sleep -Milliseconds 200
+            if (!(Find-Button 'Brak wyników testów')) { throw 'Cancelled memory work published a result' }
+            (Find-Button 'Dysk').GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
+            Start-Sleep -Milliseconds 200
+            (Find-Button 'Testuj dysk').GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+            $confirm = $null
+            for ($i=0; $i -lt 40 -and !$confirm; $i++) {
+              Start-Sleep -Milliseconds 100
+              $condition = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty,'Potwierdź zmianę')
+              $confirm = [Windows.Automation.AutomationElement]::RootElement.FindFirst([Windows.Automation.TreeScope]::Descendants,$condition)
+            }
+            if (!$confirm) { throw 'Disk test did not require confirmation' }
+            $decline = $null
+            foreach ($caption in 'No','Nie') {
+              $condition = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty,$caption)
+              $decline = $confirm.FindFirst([Windows.Automation.TreeScope]::Descendants,$condition)
+              if ($decline) { break }
+            }
+            if (!$decline) { throw 'Cannot decline disk test confirmation' }
+            $decline.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+            (Find-Button 'CPU i RAM').GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
+            Start-Sleep -Milliseconds 200
+            (Find-Button 'Test pamięci · 5 s').GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
             $tested = $false
             for ($i = 0; $i -lt 40; $i++) {
               Start-Sleep -Milliseconds 500

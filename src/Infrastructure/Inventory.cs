@@ -39,7 +39,12 @@ public sealed record Inventory(string OS, string Cpu, string Ram, string Disk, b
         using var identity = WindowsIdentity.GetCurrent();
         var elevated = new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
         var version = Environment.OSVersion.Version;
-        return new($"Windows {(version.Build >= 22000 ? "11" : "10")} · {version.Build} · {RuntimeInformation.OSArchitecture}",
+        const string windowsKey = @"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion";
+        string? installation = Registry.GetValue(windowsKey,"InstallationType",null) as string;
+        string family = installation?.StartsWith("Server",StringComparison.OrdinalIgnoreCase) == true
+            ? Registry.GetValue(windowsKey,"ProductName",null) as string ?? "Windows Server"
+            : $"Windows {(version.Build >= 22000 ? "11" : "10")}";
+        return new($"{family} · {version.Build} · {RuntimeInformation.OSArchitecture}",
             cpu?.Trim() ?? "—", ram, disk?.UsedPercent != null
                 ? $"{disk.Root}   {disk.FreeBytes / 1073741824d:N1} GiB" : "—", elevated)
             { SystemDrive = disk };

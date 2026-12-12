@@ -4,7 +4,7 @@ The Performance page separates current utilization, benchmark throughput and har
 
 ## Monitor
 
-Samples are collected only while the Performance page is open, once every two seconds, with a rolling maximum of 120 samples. CPU and memory come from Windows APIs. PhysicalDisk PDH counters provide combined physical disk read/write MiB/s. The selected network interface contributes its receive/send byte-counter deltas in decimal Mbit/s. Changing interfaces clears the monitoring window. Unknown counters produce gaps, not zeros. The graph range is fixed to 0–100% for CPU/RAM and automatic for transfer rates. Selected monitoring interfaces do not change Windows network routes for a benchmark.
+Samples are collected only while the Performance page is open, once every two seconds, with a rolling maximum of 120 samples. CPU and memory come from Windows APIs. PhysicalDisk PDH counters provide combined physical disk read/write MiB/s. The selected network interface contributes its receive/send byte-counter deltas in decimal Mbit/s. Changing interfaces or leaving the Performance page clears the monitoring window. Unknown counters produce gaps, not zeros. The graph range is fixed to 0–100% for CPU/RAM and automatic for transfer rates. Selected monitoring interfaces do not change Windows network routes for a benchmark.
 
 ## CPU and copying memory
 

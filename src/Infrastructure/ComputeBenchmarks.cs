@@ -54,8 +54,9 @@ public static class ComputeBenchmarks
         }
         await complete.ConfigureAwait(false);
         token.ThrowIfCancellationRequested();
+        double duration = watch.Elapsed.TotalSeconds;
         return new($"cpu-sha256-v2/w{workers}/b1048576/s{seconds}","CPU",$"workers={workers}",started,
-            watch.Elapsed.TotalSeconds,[new("throughput",bytes/1048576d/watch.Elapsed.TotalSeconds,"MiB/s")],points.ToArray(),
+            duration,[new("throughput",bytes/1048576d/duration,"MiB/s"),new("processed-bytes",bytes,"bytes")],points.ToArray(),
             ["SHA-256, 1 MiB per worker; runtime CPU instruction acceleration may affect the result.","Throughput of this workload; not a whole-CPU rating."]);
     }
 
@@ -85,7 +86,7 @@ public static class ComputeBenchmarks
         token.ThrowIfCancellationRequested();
         if (!source.AsSpan().SequenceEqual(target)) throw new InvalidDataException("Memory copy verification failed.");
         return new($"memory-copy-v2/b{size}/s{seconds}","RAM","32 MiB",started,duration,
-            [new("throughput",bytes/1048576d/duration,"MiB/s")],points.ToArray(),
+            [new("throughput",bytes/1048576d/duration,"MiB/s"),new("processed-bytes",bytes,"bytes")],points.ToArray(),
             ["32 MiB Buffer.BlockCopy; copied bytes counted once. CPU caches and runtime affect the result.","Last copy verified. This is not a full memory error or stability test."]);
     }
 }

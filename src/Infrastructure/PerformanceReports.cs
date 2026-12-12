@@ -11,7 +11,7 @@ public static class PerformanceReports
     {
         var info = new FileInfo(path);
         if (info.Length > 5*1024*1024) throw new InvalidDataException("Performance report exceeds 5 MiB.");
-        var json = await File.ReadAllTextAsync(path,token);
+        var json = await File.ReadAllTextAsync(path,token).ConfigureAwait(false);
         if (Encoding.UTF8.GetByteCount(json) > 5*1024*1024) throw new InvalidDataException("Performance report too large.");
         return Parse(json);
     }
@@ -47,7 +47,11 @@ public static class PerformanceReports
     public static string Json(PerformanceReport report) => JsonSerializer.Serialize(report,new JsonSerializerOptions { WriteIndented = true });
     public static async Task SaveAsync(PerformanceReport report,string path,bool polish)
     {
-        string body = Path.GetExtension(path).Equals(".json",StringComparison.OrdinalIgnoreCase) ? Json(report) : Html(report,polish);
+        string json = Json(report);
+        if (Encoding.UTF8.GetByteCount(json) > 5*1024*1024) throw new InvalidDataException(polish ? "Raport przekracza 5 MiB. Zaznacz eksport tylko wybranego wyniku." : "Report exceeds 5 MiB. Export only the selected result.");
+        Parse(json);
+        string body = Path.GetExtension(path).Equals(".json",StringComparison.OrdinalIgnoreCase) ? json : Html(report,polish);
+        if (Encoding.UTF8.GetByteCount(body) > 5*1024*1024) throw new InvalidDataException(polish ? "Raport przekracza 5 MiB. Zaznacz eksport tylko wybranego wyniku." : "Report exceeds 5 MiB. Export only the selected result.");
         await ComputerReports.SaveTextAsync(path,body);
     }
     public static string Metric(string id,bool polish)
@@ -80,12 +84,13 @@ public static class PerformanceReports
         {
             html.Append($"<section><h2>{(polish?"Monitoring":"Monitoring")}</h2><p>{E(report.Adapter)} · {report.Monitoring.Length} samples</p><table><tr><th>Time</th><th>CPU %</th><th>RAM %</th><th>Disk R/W MiB/s</th><th>Network R/W Mbit/s</th></tr>");
             foreach (var p in report.Monitoring)
-                html.Append($"<tr><td>{p.Captured.ToLocalTime():T}</td><td>{p.Cpu:N1}</td><td>{p.Memory:N1}</td><td>{p.DiskRead:N1} / {p.DiskWrite:N1}</td><td>{p.Receive:N1} / {p.Send:N1}</td></tr>");
+                html.Append($"<tr><td>{p.Captured.ToLocalTime():T}</td><td>{E(p.Cpu?.ToString("N1") ?? "—")}</td><td>{p.Memory:N1}</td><td>{E(p.DiskRead?.ToString("N1") ?? "—")} / {E(p.DiskWrite?.ToString("N1") ?? "—")}</td><td>{E(p.Receive?.ToString("N1") ?? "—")} / {E(p.Send?.ToString("N1") ?? "—")}</td></tr>");
             html.Append("</table></section>");
         }
         foreach (var run in report.Runs)
         {
             html.Append($"<section><h2>{E(run.Category)} · {run.Started.ToLocalTime():g}</h2><p>{E(run.Target)}</p><small>{E(run.Method)}</small><table>");
+            html.Append(polish ? "<tr><th>Pomiar</th><th>Bieżący wynik</th><th>Odniesienie / zmiana</th></tr>" : "<tr><th>Measurement</th><th>Current</th><th>Reference / change</th></tr>");
             var previous = report.Reference.LastOrDefault(r => r.ComparisonKey == run.ComparisonKey);
             foreach (var metric in run.Measurements)
             {
@@ -99,7 +104,9 @@ public static class PerformanceReports
             {
                 var points = series.ToArray(); double maxX = Math.Max(.001,points.Max(p => p.Seconds)), maxY = Math.Max(1,points.Max(p => p.Value));
                 string coords = string.Join(" ",points.Select(p => FormattableString.Invariant($"{p.Seconds/maxX*960:F2},{140-p.Value/maxY*120:F2}")));
-                html.Append($"<p>{E(series.Key)} · {maxY:N1} max</p><svg viewBox='0 0 960 160' role='img' aria-label='{E(series.Key)}'><polyline points='{coords}' fill='none' stroke='#175fa8' stroke-width='2'/></svg>");
+                html.Append($"<p>{E(Metric(series.Key,polish))} · {maxY:N1} {(run.Category is "Internet" or "LAN" ? "Mbit/s" : "MiB/s")} max · 0–{maxX:N1} s</p><svg viewBox='0 0 960 160' role='img' aria-label='{E(series.Key)}'><polyline points='{coords}' fill='none' stroke='#175fa8' stroke-width='2'/>");
+                if (points.Length == 1) html.Append(FormattableString.Invariant($"<circle cx='{points[0].Seconds/maxX*960:F2}' cy='{140-points[0].Value/maxY*120:F2}' r='3' fill='#175fa8'/>"));
+                html.Append("</svg>");
             }
             html.Append($"<details><summary>{(polish?"Parametry metody (EN)":"Method parameters")}</summary>");
             foreach (string note in run.Notes) html.Append($"<p>{E(note)}</p>");

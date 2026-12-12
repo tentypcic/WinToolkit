@@ -5,6 +5,10 @@ internal static class Strings
 {
     internal static readonly Dictionary<string, Label> Text = new()
     {
+        ["ExportSelected"] = new("Eksportuj tylko wybrany wynik", "Export only the selected result"),
+        ["MeasurementHelp"] = new("Jak działa pomiar?", "How does this measurement work?"),
+        ["ReadWriteLegend"] = new("Odczyt / zapis", "Read / write"),
+        ["ReceiveSendLegend"] = new("Pobieranie / wysyłanie", "Receive / send"),
         ["Average"] = new("śr.", "avg"),
         ["ResultSeries"] = new("Seria na wykresie", "Chart series"),
         ["MethodNotes"] = new("Parametry techniczne metody (EN)", "Method parameters"),
@@ -21,7 +25,7 @@ internal static class Strings
         ["PerformanceFailed"] = new("Pomiar nie powiódł się", "Measurement failed"),
         ["MonitorWarmup"] = new("Zbieranie pierwszych próbek…", "Collecting the first samples…"),
         ["SampleInterval"] = new("próbka co 2 s · maks. 4 min", "sample every 2 s · up to 4 min"),
-        ["MonitorHelp"] = new("Wykresy pokazują bieżące obciążenie i ruch, nie maksymalną wydajność. Dysk: suma fizycznych dysków. Sieć: wybrana karta, także ruch innych aplikacji. Brak danych jest oznaczony —.", "Charts show current load and traffic, not maximum performance. Disk: all physical disks combined. Network: selected adapter, including other apps. Missing data is shown as —."),
+        ["MonitorHelp"] = new("Bieżące obciążenie i ruch. Dysk: wszystkie fizyczne dyski; sieć: wybrana karta. — oznacza brak danych.", "Current utilization and traffic. Disk: all physical disks; network: selected adapter. — means no data."),
         ["ReceiveLegend"] = new("Pobieranie", "Receive"),
         ["SendLegend"] = new("Wysyłanie", "Send"),
         ["ReadLegend"] = new("Odczyt", "Read"),

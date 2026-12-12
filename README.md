@@ -193,7 +193,7 @@ A source failure is shown beside that section and retained in both export format
 - Offline LAN measurements between two WinToolkit computers using a bounded, temporary-code TCP test server. No automatic firewall changes.
 - Progress, cancellation, completed-result selection, compatible baseline comparisons and self-contained HTML/JSON reports with charts and method metadata.
 
-See the [measurement methods, limits and verification scope](docs/Performance.md). Results describe specific workloads and paths; they are not whole-PC scores, GPU benchmarks, RAM error tests or drive-health diagnoses.
+See the [measurement methods, limits and verification scope](docs/Performance.md) and [implementation review](docs/Audit-0.10.0.md). Results describe specific workloads and paths; they are not whole-PC scores, GPU benchmarks, RAM error tests or drive-health diagnoses.
 
 ## Common service tasks
 

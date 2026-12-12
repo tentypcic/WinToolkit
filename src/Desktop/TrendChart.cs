@@ -59,8 +59,9 @@ public sealed class TrendChart : FrameworkElement
                 }
             }
             geometry.Freeze(); dc.DrawGeometry(null,new Pen(n%2 == 0 ? LineBrush : SecondBrush,2),geometry);
-            if (series[n].Length == 1 && series[n][0].Y is { } single)
-                dc.DrawEllipse(n%2 == 0 ? LineBrush : SecondBrush,null,new(series[n][0].X/maxX*width,18+(1-Math.Clamp(single/maxY,0,1))*height),2,2);
+            var visible = series[n].Where(p => p.Y is { } value && double.IsFinite(value) && value >= 0).ToArray();
+            if (visible.Length == 1 && visible[0].Y is { } single)
+                dc.DrawEllipse(n%2 == 0 ? LineBrush : SecondBrush,null,new(visible[0].X/maxX*width,18+(1-Math.Clamp(single/maxY,0,1))*height),2,2);
         }
     }
 }

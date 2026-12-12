@@ -43,7 +43,7 @@ internal sealed partial class ShellModel : INotifyPropertyChanged
             catch (Exception e) when (e is Win32Exception or InvalidOperationException) { SetStatus("Failed", " · " + e.Message); }
         });
         NetworkAction = new UiCommand(async p => await Guard(() => ProfileActionAsync((string)p!)), () => !IsBusy);
-        Navigate = new UiCommand(async p => { if (section == "Performance" && (string)p! != section) PausePerformance(); palette = false; section = (string)p!; Notify(); if (section == "Profiles") await Guard(RefreshAdapters); }, () => !IsBusy);
+        Navigate = new UiCommand(async p => { if (section == "Performance" && (string)p! != section) PausePerformance(); palette = false; section = (string)p!; Notify(); if (section == "Profiles") await Guard(RefreshAdapters); if (section == "Performance") await Guard(RefreshPerformanceDevices); }, () => !IsBusy);
         Theme = new UiCommand(_ =>
         {
             light = !light;

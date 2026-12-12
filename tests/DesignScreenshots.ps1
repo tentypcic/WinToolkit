@@ -106,5 +106,13 @@ try {
  Capture 'compact-english'
  Click 'Light theme'
  if (!(Button 'Dark theme')) { throw 'English theme label did not update after switching' }
- Capture 'compact-english-light' 
+ Capture 'compact-english-light'
+ Click 'Performance'
+ Select-PerformanceTab 'Monitor'
+ Start-Sleep -Milliseconds 2500
+ Capture 'compact-performance-monitor'
+ Select-PerformanceTab 'Network'
+ Capture 'compact-performance-network'
+ Select-PerformanceTab 'Results'
+ Capture 'compact-performance-results' 
 } finally { if (!$app.HasExited) { $app.Kill() } }

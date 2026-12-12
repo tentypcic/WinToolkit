@@ -71,7 +71,7 @@ public sealed class PerformanceExpansionTests
         var servers = InternetBenchmarks.ParseServers(json);
         Assert.Single(servers); Assert.Equal("https://test.example/backend/garbage.php",servers[0].Download.AbsoluteUri);
     }
-    private sealed class TestHttpHandler(bool truncate = false,bool rejectUpload = false) : HttpMessageHandler
+    private sealed class TestHttpHandler(bool truncate = false,bool rejectUpload = false,bool ignoreUpload = false) : HttpMessageHandler
     {
         public long Uploaded { get; private set; }
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken token)
@@ -80,7 +80,7 @@ public sealed class PerformanceExpansionTests
             if (request.Method == HttpMethod.Post)
             {
                 Assert.Equal("application/octet-stream",request.Content!.Headers.ContentType?.MediaType);
-                using var sink = new MemoryStream(); await request.Content.CopyToAsync(sink,token); Uploaded = sink.Length;
+                using var sink = new MemoryStream(); if (!ignoreUpload) await request.Content.CopyToAsync(sink,token); Uploaded = sink.Length;
                 return new(rejectUpload ? HttpStatusCode.BadRequest : HttpStatusCode.OK) { Content = new ByteArrayContent([]) };
             }
             var bytes = request.RequestUri!.AbsolutePath.Contains("garbage") ? new byte[truncate ? 1024 : 4*1048576] : [];
@@ -140,4 +140,37 @@ public sealed class PerformanceExpansionTests
         }
         finally { folder.Delete(true); }
     }
+    [Fact]
+    public async Task CpuCancellationStopsRunningDedicatedWorkers()
+    {
+        using var cancel = new CancellationTokenSource(TimeSpan.FromMilliseconds(150));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => ComputeBenchmarks.CpuAsync(2,cancel.Token));
+    }
+    [Fact]
+    public async Task AnEarlySuccessfulResponseCannotPretendToHaveAcceptedTheUpload()
+    {
+        using var client = new HttpClient(new TestHttpHandler(ignoreUpload:true));
+        await Assert.ThrowsAsync<InvalidDataException>(() => InternetBenchmarks.RunAsync(client,TestServer(),4,default));
+    }
+    [Fact]
+    public void ReferenceAndMonitoringSurviveRoundTripAndAreValidated()
+    {
+        var baseline = Example();
+        var current = baseline with { Measurements = [new("throughput",18,"MiB/s")] };
+        var report = Report() with { Runs = [current], Reference = [baseline], Monitoring = [new(DateTimeOffset.UtcNow,null,50,null,null,1,2)], Adapter = "Ethernet" };
+        var restored = PerformanceReports.Parse(PerformanceReports.Json(report));
+        Assert.Single(restored.Reference); Assert.Single(restored.Monitoring);
+        Assert.Contains("Reference / change",PerformanceReports.Html(restored,false));
+        Assert.Throws<InvalidDataException>(() => PerformanceReports.Parse(PerformanceReports.Json(report with { Reference = null! })));
+        Assert.Throws<InvalidDataException>(() => PerformanceReports.Parse(PerformanceReports.Json(report with { Monitoring = [new(DateTimeOffset.UtcNow,101,50,0,0,0,0)] })));
+        Assert.Null(PerformanceComparison.Change(new("throughput",double.MaxValue,"MiB/s"),new("throughput",double.Epsilon,"MiB/s")));
+    }
+    [Fact]
+    public async Task LanRejectsPublicAddressesAndUnsupportedPayloadSizesBeforeConnecting()
+    {
+        await Assert.ThrowsAsync<ArgumentException>(() => LanBenchmarks.RunAsync("8.8.8.8",5201,LanBenchmarks.NewKey(),4,default));
+        await Assert.ThrowsAsync<ArgumentException>(() => LanBenchmarks.RunAsync("127.0.0.1",5201,LanBenchmarks.NewKey(),128,default));
+        await Assert.ThrowsAsync<ArgumentException>(() => LanBenchmarks.ServeAsync(IPAddress.Parse("8.8.8.8"),5201,LanBenchmarks.NewKey(),default));
+    }
+
 }

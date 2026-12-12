@@ -39,7 +39,7 @@ internal sealed partial class ShellModel
     public ICommand StartLanServer { get; private set; } = null!;
     public ICommand RefreshPerformanceAdapters { get; private set; } = null!;
     public MonitorAdapter[] PerformanceAdapters { get; private set; } = [];
-    public MonitorAdapter? PerformanceAdapter { get => monitorAdapter; set { monitorAdapter = value; monitorPoints.Clear(); Notify(); } }
+    public MonitorAdapter? PerformanceAdapter { get => monitorAdapter; set { if (monitorAdapter?.Id == value?.Id) return; monitorAdapter = value; monitorPoints.Clear(); Notify(); } }
     public SpeedServer[] SpeedServers { get; private set; } = [];
     public SpeedServer? SpeedServer { get; set; }
     public int[] NetworkPayloadOptions { get; } = [4,16,64];
@@ -52,6 +52,7 @@ internal sealed partial class ShellModel
     public string LanServerCode { get; private set; } = "";
     public string DiskFolder { get => diskFolder; set { diskFolder = value; Notify(nameof(DiskFolder)); } }
     public bool CanEditPerformance => !IsBusy;
+    public bool ExportSelectedRun { get; set; }
     public string CpuLive => runtimeSample?.CpuPercent is { } value ? $"{value:N1}%" : "—";
     public string RamLive => runtimeSample is { } s ? $"{(s.TotalMemory-s.AvailableMemory)/1073741824d:N1} / {s.TotalMemory/1073741824d:N1} GiB · {s.MemoryPercent:N1}%" : "—";
     private static string Rate(double? rate,string unit) => rate is { } value ? $"{value:N1} {unit}" : "—";
@@ -100,8 +101,7 @@ internal sealed partial class ShellModel
     public void ConfigurePerformance(Func<string?> chooseBaseline) => openPerformanceReport = chooseBaseline;
     private void InitializePerformance()
     {
-        RefreshPerformanceDevices();
-        RefreshPerformanceAdapters = new UiCommand(_ => { RefreshPerformanceDevices(); Notify(); },() => !IsBusy);
+        RefreshPerformanceAdapters = new UiCommand(async _ => await Guard(RefreshPerformanceDevices),() => !IsBusy);
         Benchmark = new UiCommand(async p => await RunPerformance(async token => (string?)p switch
         {
             "memory" => await Task.Run(() => ComputeBenchmarks.Memory(token,ProgressReporter())),
@@ -164,7 +164,11 @@ internal sealed partial class ShellModel
         SaveBenchmarks = new UiCommand(async _ => await Guard(async () =>
         {
             if (reportPath(true) is not { } path) return;
-            await PerformanceReports.SaveAsync(CurrentPerformanceReport(),path,polish); SetStatus("Saved"," · "+path);
+            var report = CurrentPerformanceReport();
+            if (ExportSelectedRun && selectedRun != null)
+                report = report with { Runs = [selectedRun], Reference = report.Reference.Where(r => r.ComparisonKey == selectedRun.ComparisonKey).TakeLast(1).ToArray() };
+            bool language = polish;
+            await Task.Run(() => PerformanceReports.SaveAsync(report,path,language)); SetStatus("Saved"," · "+path);
         }),() => !IsBusy && performanceRuns.Count > 0);
         LoadPerformanceReference = new UiCommand(async _ => await Guard(async () =>
         {
@@ -208,13 +212,15 @@ internal sealed partial class ShellModel
         Notify(nameof(PerformanceProgress)); Notify(nameof(PerformanceState));
     });
     private void SetPerformanceState(string key,string extra = "") { performanceState = key; performanceExtra = extra; Notify(nameof(PerformanceState)); }
-    private void RefreshPerformanceDevices()
+    private async Task RefreshPerformanceDevices()
     {
         try
         {
             string? id = monitorAdapter?.Id;
-            PerformanceAdapters = PerformanceMonitor.Adapters(); monitorAdapter = PerformanceAdapters.FirstOrDefault(a => a.Id == id) ?? PerformanceAdapters.FirstOrDefault();
-            LanAddresses = LanBenchmarks.LocalAddresses(); LanAddress = LanAddresses.FirstOrDefault() ?? "127.0.0.1";
+            var devices = await Task.Run(() => (Adapters:PerformanceMonitor.Adapters(),Addresses:LanBenchmarks.LocalAddresses()));
+            PerformanceAdapters = devices.Adapters; monitorAdapter = PerformanceAdapters.FirstOrDefault(a => a.Id == id) ?? PerformanceAdapters.FirstOrDefault();
+            LanAddresses = devices.Addresses; if (!LanAddresses.Contains(LanAddress)) LanAddress = LanAddresses.FirstOrDefault() ?? "127.0.0.1";
+            Notify();
         }
         catch (Exception error) when (error is System.Net.NetworkInformation.NetworkInformationException or System.Net.Sockets.SocketException)
         { SetPerformanceState("PerformanceFailed"," · "+error.Message); }
